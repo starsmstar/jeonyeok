@@ -555,6 +555,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
     <div class="row"><span>알림 시각</span><span><input id="remT" type="time" value="21:00" style="width:120px"></span></div>
     <div class="row" style="gap:6px"><button class="btn soft" id="remG" style="flex:1">구글 캘린더에 넣기</button><button class="btn soft" id="remI" style="flex:1">아이폰 캘린더 파일</button></div></div>
   <div class="panel"><h2>자가 점검 (AUDIT-C)</h2><p class="small" id="auditRes"></p><div class="row"><span></span><button class="btn soft" id="auditAgain">다시 하기</button></div></div>
+  <div class="panel hide" id="telPanel"><h2>사용 통계</h2><div class="row"><span>쓴 날짜만 보내기</span><div class="seg" id="cfTel"><button data-v="1">켜기</button><button data-v="0">끄기</button></div></div><p class="small">앱을 연 날, 그날 기록했는지, 레벨만 이름 없이 보내요. 마신 양과 대화 내용은 보내지 않아요. 앱을 더 좋게 만드는 데만 써요.</p></div>
   <div class="panel"><h2>앱을 켤 때</h2><div class="row"><span>건강 상식 · 명언 보기</span><div class="seg" id="cfSplash"><button data-v="1">켜기</button><button data-v="0">끄기</button></div></div><p class="small">앱을 켤 때마다 술과 건강에 관한 상식과 명언을 번갈아 보여 줘요.</p></div>
   <div class="panel"><h2>데이터</h2>
     <p class="small" id="storeNote"></p>
@@ -871,6 +872,16 @@ function pop(n){const r=$('#coinBtn').getBoundingClientRect(),e=document.createE
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const C=['#f2704e','#e7b52c','#1d8a8a','#7fd1cb','#f7b9d6'];
   for(let i=0;i<36;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=C[i%5];e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2300)}}
 const CQ=[];
+/* 사용 통계: 동의한 사람만, 마신 양은 절대 보내지 않음 */
+const TEL={url:'https://qxjphiaxpopqxalaovgn.supabase.co',key:'sb_publishable_NbdSphYS3jK4_70_7fxQ8g_uTwYr4JE'};
+function telOn(){return !!(TEL.url&&TEL.key&&S.tel===true)}
+function telId(){let id=null;try{id=localStorage.getItem('isle.tid')}catch(e){}if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));try{localStorage.setItem('isle.tid',id)}catch(e){}}return id}
+function tel(kind){if(!telOn())return;const t=today();let sent={};try{sent=JSON.parse(localStorage.getItem('isle.tsent')||'{}')}catch(e){}if(sent.d!==t)sent={d:t,k:[]};if(sent.k.includes(kind))return;sent.k.push(kind);try{localStorage.setItem('isle.tsent',JSON.stringify(sent))}catch(e){}
+  let L={n:0};try{L=lvl()}catch(e){}
+  fetch(TEL.url+'/rest/v1/jy_events',{method:'POST',headers:{apikey:TEL.key,Authorization:'Bearer '+TEL.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({uid:telId(),day:today(),kind,level:L.n,days_used:Object.keys(D).length}),keepalive:true}).catch(()=>{})}
+function telAsk(){if(!(TEL.url&&TEL.key)||S.tel!==undefined)return;CQ.push(()=>{sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">작은 부탁 하나</h2><p style="text-align:center">이 앱은 아직 시험 중이에요. 언제 앱을 열었는지, 그날 기록했는지만 이름 없이 보내 주시면 더 좋게 고칠 수 있어요.</p><p class="small" style="text-align:center">마신 양과 대화 내용은 보내지 않아요. 설정에서 언제든 끌 수 있어요.</p><div class="btns"><button class="btn soft" id="telNo">괜찮아요</button><button class="btn sea" id="telYes">보내도 돼요</button></div>`);
+  $('#telYes').onclick=()=>{S.tel=true;saveState();close();tel('consent');tel('open')};$('#telNo').onclick=()=>{S.tel=false;saveState();close()}})}
+document.addEventListener('click',e=>{const b=e.target.closest('#cfTel [data-v]');if(!b)return;S.tel=b.dataset.v==='1';saveState();$('#cfTel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(S.tel)tel('open');toast(S.tel?'사용 통계를 보내요. 마신 양은 보내지 않아요':'사용 통계를 보내지 않아요')});
 const HELLO_TIPS=[{"k": "잠", "t": "술은 잠을 빨리 들게 해도, 새벽의 깊은 잠과 꿈꾸는 잠(REM)을 줄여요. 술 마신 다음 날 개운하지 않은 이유예요."}, {"k": "간", "t": "간은 한 시간에 대략 표준잔 1잔 정도만 처리해요. 커피나 찬물, 사우나로는 빨라지지 않아요."}, {"k": "열량", "t": "알코올은 1g에 7kcal예요. 맥주 한 캔(355ml)이 150kcal 안팎, 소주 한 병은 400kcal가 넘어요."}, {"k": "식사", "t": "빈속에 마시면 혈중알코올농도가 더 빨리, 더 높이 올라가요. 밥을 먼저 먹고 시작하세요."}, {"k": "물", "t": "술 한 잔에 물 한 잔. 마시는 속도가 느려져서 전체 양이 자연스럽게 줄어요."}, {"k": "암", "t": "알코올은 국제암연구소(IARC)가 정한 1군 발암물질이에요. 구강·식도·간·대장·유방암과 관련이 있고, 적게 마실수록 위험도 줄어요."}, {"k": "혈압", "t": "술을 줄이면 몇 주 안에 혈압이 내려가는 경우가 많아요. 줄인 만큼 효과가 있어요."}, {"k": "홍조", "t": "한두 잔에 얼굴이 금방 빨개진다면 알코올 분해 효소(ALDH2)가 약하다는 신호일 수 있어요. 이런 분은 식도암 위험이 더 커서 특히 적게 마시는 게 좋아요."}, {"k": "갈망", "t": "술 생각은 파도처럼 20~30분 안에 가장 높았다가 가라앉아요. 그 시간만 넘기면 돼요."}, {"k": "역류", "t": "술은 위산을 늘리고 식도 입구를 느슨하게 해서 속쓰림과 역류를 악화시킬 수 있어요."}, {"k": "탈수", "t": "알코올은 소변을 늘려 몸의 수분을 빼앗아요. 숙취의 두통과 갈증이 그래서 와요."}, {"k": "금단", "t": "매일 많이 마시던 분이 갑자기 끊으면 손떨림, 식은땀, 불안 같은 금단 증상이 올 수 있어요. 그럴 땐 혼자 버티지 말고 의사와 상의하세요."}, {"k": "근육", "t": "알코올은 운동 뒤 근육이 회복되고 자라는 과정을 늦춰요. 운동한 날 저녁엔 특히 쉬어 가세요."}, {"k": "뼈", "t": "과음은 뼈를 약하게 만들어 골다공증과 골절 위험을 높여요."}, {"k": "상처", "t": "술은 상처와 골절이 낫는 속도를 늦출 수 있어요. 수술 전후에는 특히 피하는 게 좋아요."}, {"k": "심장", "t": "과음한 뒤 심장이 불규칙하게 뛰는 부정맥(심방세동)이 생길 수 있어요. '휴일 심장 증후군'이라는 이름이 있을 정도예요."}, {"k": "지방간", "t": "술로 생긴 지방간은 술을 끊거나 크게 줄이면 몇 주 만에 좋아질 수 있어요. 간은 회복이 빠른 장기예요."}, {"k": "해장술", "t": "해장술은 숙취를 잠시 늦출 뿐 없애지 못해요. 간이 해야 할 일만 늘어나요."}, {"k": "약", "t": "감기약, 수면제, 진통제(특히 아세트아미노펜)와 술을 함께 먹으면 위험할 수 있어요. 약 먹는 날은 쉬어 가세요."}, {"k": "판단력", "t": "알코올은 판단력부터 떨어뜨려요. 그래서 두 잔째부터 '한 잔만 더'가 쉬워져요. 첫 잔 전에 정한 숫자가 중요한 이유예요."}, {"k": "표준잔", "t": "미국 기준 표준잔 1잔은 순수 알코올 14g이에요. 맥주 355ml(5%), 와인 150ml(12%), 위스키 44ml(40%)가 각각 1잔이에요."}, {"k": "소주", "t": "소주 한 병(360ml, 16.5%)에는 순수 알코올이 약 47g, 미국 표준잔으로 3잔이 넘게 들어 있어요."}, {"k": "성별", "t": "같은 양을 마셔도 여성은 몸의 수분 비율이 낮아 혈중알코올농도가 더 높게 올라가요."}, {"k": "습관", "t": "습관은 '신호 → 행동 → 보상'으로 굴러가요. 퇴근 후 술 대신 줄 다른 보상(샤워, 산책, 좋아하는 간식)을 미리 정해 두세요."}, {"k": "운동", "t": "10분 걷기만으로도 술 생각이 줄어드는 데 도움이 될 수 있어요."}, {"k": "면역", "t": "과음은 면역 기능을 떨어뜨려 감기 같은 감염에 더 잘 걸리게 할 수 있어요."}, {"k": "운전", "t": "혈중알코올농도 기준은 한국 0.03%, 미국 대부분의 주는 0.08%예요. 한두 잔으로도 넘을 수 있으니 마신 날은 운전하지 마세요."}, {"k": "쉬는 날", "t": "일주일에 이틀 이상 연달아 안 마시는 날을 두면 몸이 회복할 시간이 생기고 전체 양도 줄어요."}, {"k": "대체 음료", "t": "탄산수에 레몬, 무알코올 맥주처럼 손에 쥘 음료가 있으면 '잔을 드는 습관'을 대신 채워 줘요."}, {"k": "속도", "t": "작은 잔으로, 한 모금씩 천천히. 같은 시간에 마시는 양이 줄어요."}];
 const HELLO_Q=[{"t": "천 리 길도 한 걸음부터.", "by": "노자"}, {"t": "물방울이 바위를 뚫는 것은 힘이 아니라 꾸준함 덕분이다.", "by": "오비디우스"}, {"t": "모든 일의 시작은 작다.", "by": "키케로"}, {"t": "작은 구멍 하나가 큰 배를 가라앉힌다.", "by": "벤저민 프랭클린"}, {"t": "일찍 자고 일찍 일어나면 건강하고, 부유하고, 지혜로워진다.", "by": "벤저민 프랭클린"}, {"t": "우리를 괴롭히는 것은 일 자체가 아니라 그 일에 대한 생각이다.", "by": "에픽테토스"}, {"t": "가장 큰 재산은 건강이다.", "by": "베르길리우스"}, {"t": "인내는 쓰지만 그 열매는 달다.", "by": "장 자크 루소"}, {"t": "작은 일에 충실한 사람은 큰일에도 충실하다.", "by": "누가복음 16장 10절"}, {"t": "행복은 습관이다. 몸에 익혀라.", "by": "엘버트 허버드"}, {"t": "남을 이기는 사람은 힘이 세지만, 자신을 이기는 사람은 강하다.", "by": "노자, 『도덕경』"}, {"t": "천천히 가는 것을 두려워 말고, 멈추는 것을 두려워하라.", "by": "중국 속담"}, {"t": "시작이 반이다.", "by": "속담"}, {"t": "넘어지는 것은 부끄러운 일이 아니다. 다시 일어나지 않는 것이 부끄러운 일이다.", "by": "속담"}, {"t": "한 잔을 덜 마신 저녁은, 내일 아침에 고맙다는 말로 돌아와요.", "by": "요리사의 한마디"}, {"t": "오늘 지킨 작은 약속이 쌓여서 내가 돼요.", "by": "요리사의 한마디"}, {"t": "완벽한 하루가 아니어도 괜찮아요. 어제보다 조금 나으면 돼요.", "by": "요리사의 한마디"}, {"t": "배가 든든하면 마음도 덜 흔들려요. 밥부터 먹어요.", "by": "요리사의 한마디"}, {"t": "오늘 마셨어도 기록했다면, 이미 잘하고 있는 거예요.", "by": "요리사의 한마디"}, {"t": "술 생각은 손님 같아요. 왔다가 반드시 돌아가요.", "by": "요리사의 한마디"}];
 document.addEventListener('click',e=>{const b=e.target.closest('#cfSplash [data-v]');if(!b)return;S.splash=b.dataset.v==='1';saveState();$('#cfSplash').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));toast(S.splash?'앱을 켤 때 건강 상식이나 명언을 보여 드려요':'이제 바로 시작해요')});
@@ -962,7 +973,7 @@ async function boot(){
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
   booted=true;if(!S.onboarded){onboard();return}
-  const wb=backCheck();process();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
+  const wb=backCheck();process();tel('open');telAsk();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
 function welcomeBack(n){S.wbSeen=today();const dm=Object.keys(S.items).filter(k=>S.items[k].dmg),fixed=dm[0];if(fixed)S.items[fixed].dmg=false;saveState();
@@ -1272,7 +1283,7 @@ function ciDraw(){const t=today(),y=addD(t,-1),k=CI.st[CI.i],el=$('#ciin'),dots=
     $('#ciTac').onclick=()=>{if(hasY)CI.gift=ycApply(y,n,true,L);ciClose();tacSheet()};
     holdify($('#ciHold'),()=>{if(hasY)CI.gift=ycApply(y,n,true,L);S.intent[t]=CI.plan;saveState();ciNext()},1600)}
   else $('#ciOk').onclick=()=>{CI.gift=ycApply(y,n,true,L);ciNext()}}
-function ciDone(){const t=today(),n=CI.st.some(s=>s==='plan'||s==='ycp')?CI.plan:null,G=CI.gift,am=CI.amGot;S.ci=S.ci||{};S.ci[t]=1;for(const k in S.ci)if(k<addD(t,-30))delete S.ci[k];
+function ciDone(){tel('checkin');const t=today(),n=CI.st.some(s=>s==='plan'||s==='ycp')?CI.plan:null,G=CI.gift,am=CI.amGot;S.ci=S.ci||{};S.ci[t]=1;for(const k in S.ci)if(k<addD(t,-30))delete S.ci[k];
   if(n!=null){S.intent[t]=n}saveState();
   const sum=(G?G.sum:0)+(am?2:0),lines=[...(G?G.g.map(x=>[x[2],x[1]]):[]),...(am?[['아침 컨디션',2]]:[])];
   const msg=G?(G.big?(G.n===0?'어제 저녁을 맑게 보냈네요. 오늘 아침이 한결 가볍죠?':'정한 것보다 덜 마셨어요. 그 한 잔을 내려놓은 게 쉽지 않았을 거예요.'):ycDir(G.n,G.p)==='more'?'솔직하게 알려 줘서 고마워요. 하루 넘친 걸로 쌓아 온 게 없어지진 않아요.':'정한 만큼 지켰어요. 이렇게 하루씩 쌓이면 돼요.'):'';
@@ -1354,7 +1365,7 @@ function morePlanOld(){const t=today();let n=S.intent[t]??2;
   $('#mp').onclick=e=>{const d=+(e.target.dataset.d||0);if(d){n=Math.max(0,Math.min(20,n+d));$('#mpN').textContent=n}};
   holdify($('#mpOk'),()=>{close();setIntent(n)});const c=$('#mpClear');if(c)c.onclick=()=>{delete S.intent[t];saveState();close();render()}}
 function ensureDay(k){if(!D[k])D[k]={k,drinks:[],tags:[],at:Date.now()};return D[k]}
-function afterLog(k,first){if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
+function afterLog(k,first){tel('log');if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
 function quickAdd(id){const t=today(),first=!D[t],prev=D[t]?clone(D[t]):null,coins=S.coins,earned=S.earned,paid=clone(S.paid),p=PRESETS.find(x=>x.id===id),d=ensureDay(t);
   const ex=d.drinks.find(x=>x.id===id);if(ex)ex.n++;else d.drinks.push({id,name:p.name,ml:p.ml,abv:p.abv,n:1});d.at=Date.now();
   S.fav[id]=(S.fav[id]||0)+1;afterLog(t,first);saveDay(t);saveState();render();
@@ -1499,7 +1510,7 @@ function auditMsg(s){if(s>=8)return '위험이 높은 점수예요. 의사나 �
 
 /* ---------- 설정 ---------- */
 let cf=null;
-function renderSet(){if(!cf)cf={baseline:S.baseline,target:S.target,rate:S.rate};$('#cfSplash').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(S.splash!==false)));
+function renderSet(){if(TEL.url&&TEL.key){$('#telPanel').classList.remove('hide');$('#cfTel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(S.tel===true)))}if(!cf)cf={baseline:S.baseline,target:S.target,rate:S.rate};$('#cfSplash').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(S.splash!==false)));
   $('#cfName').value=NM();$('#remT').value=S.remT||'21:00';
   $('#cfBase').value=cf.baseline;$('#cfTarget').value=cf.target;$('#cfPrice').value=S.price||'';$('#cfPrice').step=S.cur==='$'?0.5:100;$('#cfCur').innerHTML=[['₩','원화 ₩'],['$','달러 $']].map(x=>`<button data-c="${x[0]}" class="${S.cur===x[0]?'on':''}">${x[1]}</button>`).join('');
   $('#cfRate').innerHTML=RATES.map(r=>`<button data-r="${r[0]}" class="${cf.rate===r[0]?'on':''}">${r[1]}</button>`).join('');
@@ -1552,7 +1563,7 @@ function obDraw(){const s=ob.step;sheetLock=!ob.only;
     else{if(ob.target>=ob.baseline){toast('최종 목표는 지금 양보다 작게 해 주세요');return}
       Object.assign(S,{baseline:ob.baseline,target:ob.target,rate:ob.rate,start:today(),processed:addD(today(),-2),onboarded:true});
       S.chat=[{r:'a',t:'어서 오세요, 저는 요리사 '+jo(NM(),'이에요','예요')+'. 오늘부터 같이 천천히 줄여 봐요. 술 생각이 날 때나 술자리가 있을 때 언제든 말 걸어 주세요.'}];
-      saveState();ob=null;sheetLock=false;close();render();setTimeout(()=>ciOpen(['plan','commit']),350)}}}
+      saveState();ob=null;sheetLock=false;close();render();telAsk();setTimeout(()=>ciOpen(['plan','commit']),350)}}}
 
 /* ---------- AI 코치 ---------- */
 function coachNote(){$('#coachNote').textContent=sample?'Claude로 대답해요 · 의료진은 아니에요':'간단한 답만 하는 중 · 의료진은 아니에요'}
