@@ -1222,7 +1222,7 @@ function goodTry(){if(S.fan===today()||!goodNight())return;const v=$('#veil'),c=
 function helloPick(){const t=today(),y=addD(t,-1),h=new Date().getHours(),it=S.intent[t],v=dayTotal(t);
   if(y>=S.start&&!D[y]&&!(S.yc||{})[y])return{t:'어제 저녁은 어떻게 보냈어요? 아직 몇 잔이었는지 안 적혀 있어요. 지금 같이 넣어 볼까요?',b:[['넣을게요',()=>ciOpen(['yc'])]]};
   if(it==null)return{t:h<12?'좋은 아침이에요. 오늘은 몇 잔까지로 해 볼까요? 정해 두면 저녁이 한결 편해요.':'오늘은 몇 잔까지로 해 볼까요? 정해 두면 저녁이 한결 편해요.',b:[['정할게요',()=>ciOpen(['plan','commit'])]]};
-  if(h>=17&&!D[t])return{t:'오늘 저녁은 어땠어요? 마셨으면 몇 잔인지 넣어 볼까요?',b:[['안 마셨어요',()=>logDry(t)],['넣을게요',()=>openLog(t)]]};
+  if(h>=17&&!D[t])return{t:'오늘 저녁은 어땠어요?\n마셨으면 몇 잔인지 넣어 볼까요?',b:[['안 마셨어요',()=>logDry(t)],['넣을게요',()=>openLog(t)]]};
   if(D[t]&&it!=null&&v>it)return{t:'오늘은 정한 것보다 조금 길어졌네요. 무슨 일 있었어요? 편하게 털어놔요.',b:[['이야기하기',()=>document.querySelector('.nav [data-t=coach]').click()]]};
   if(D[t]&&v>0&&h>=17)return{t:`오늘 ${v}잔 적어 뒀어요. 더 마신 게 있으면 바로 더해 줘요.`,b:[['더하기',()=>openLog(t)]]};
   if(D[t]&&v===0)return{t:'오늘은 쉬는 날이에요. 따뜻한 밥 한 그릇 지어 둘게요.',b:[]};
@@ -1230,7 +1230,7 @@ function helloPick(){const t=today(),y=addD(t,-1),h=new Date().getHours(),it=S.i
 let helloT=null;
 function hello(){if(!S.onboarded||!$('#ci').classList.contains('hide')||!$('#veil').classList.contains('hide')||$('#wst'))return;if(tab!=='isle')return;const w=wkHello;wkHello=null;helloShow(w||helloPick())}
 function helloShow(m){const el=$('#cpop');clearTimeout(helloT);
-  el.innerHTML=`<img src="assets/chef.webp" alt=""><div><p>${esc(m.t)}</p>${m.b.length?`<div class="cpb">${m.b.map((x,i)=>`<button class="btn ${i===m.b.length-1?'sea':'soft'}" data-i="${i}">${x[0]}</button>`).join('')}<button class="btn soft" data-x>나중에</button></div>`:''}</div><button class="cpx" data-x aria-label="닫기">×</button>`;
+  el.innerHTML=`<img src="assets/chef.webp" alt=""><div><p>${esc(m.t).replace(/\n/g,'<br>')}</p>${m.b.length?`<div class="cpb">${m.b.map((x,i)=>`<button class="btn ${i===m.b.length-1?'sea':'soft'}" data-i="${i}">${x[0]}</button>`).join('')}<button class="btn soft" data-x>나중에</button></div>`:''}</div><button class="cpx" data-x aria-label="닫기">×</button>`;
   el.classList.remove('hide');requestAnimationFrame(()=>el.classList.add('on'));
   el.onclick=e=>{const b=e.target.closest('[data-i]');if(b){helloHide();m.b[+b.dataset.i][1]();return}if(e.target.closest('[data-x]'))helloHide()};
   if(!m.b.length)helloT=setTimeout(helloHide,7000)}
