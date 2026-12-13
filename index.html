@@ -1572,7 +1572,7 @@ function drawCmp(){const el=$('#cmpBox');if(!el)return;const t=today(),sx=S.sex=
   const fw=[];for(let i=0;i<=w;i++)if(full(i)>=5)fw.push([i,weekTotal(i)]);if(fw.length>=2){const b=fw.reduce((a,x)=>x[1]<a[1]?x:a);B.push(`${b[0]+1}주차에 ${b[1]}잔으로 가장 적게 마셨어요.`)}
   const C=[];const ps=demoTop(st.cur,DEMO_ST);if(ps)C.push(`${st.cur}일 연속 안 마신 기록은<br>앱 사용자 중 상위 ${ps}%예요.`);
   if(w>=0&&full(w)>=4){const g=goalOf(w);if(g>0){const r=Math.round((g-weekTotal(w))/g*100),pr=demoTop(r,DEMO_RD);if(pr)C.push(`지난주 목표보다 ${r}% 덜 마셨어요.<br>앱 사용자 중 상위 ${pr}%예요.`)}}
-  el.innerHTML=`<h2>나는 어디쯤?</h2><h3 class="cmph">한국 성인과 비교</h3>${A}<h3 class="cmph">내 기록 돌아보기</h3>${B.length?B.map(x=>`<p class="cmpli">${x}</p>`).join(''):'<p class="cmpli">한 주를 4일 이상 기록하면<br>시작할 때와 견줘 볼 수 있어요.</p>'}
+  el.innerHTML=`<h2>나는 어디쯤?</h2><h3 class="cmph">한국 성인과 비교</h3>${A}<h3 class="cmph">내 기록 돌아보기</h3>${B.length?B.map(x=>`<p class="cmpli">${x}</p>`).join(''):`<p class="cmpli">${w<0?`첫 주가 끝난 ${md(weekStart(1))}부터<br>시작할 때와 견줘 볼 수 있어요.`:`지난주는 ${full(w)}일만 기록했어요.<br>한 주에 4일 이상 기록하면 견줘 볼 수 있어요.`}</p>`}
    <h3 class="cmph">앱 사용자와 비교</h3>${C.length?C.map(x=>`<p class="cmpli top">${x}</p>`).join(''):'<p class="cmpli">안 마신 날이 이어지거나<br>목표보다 덜 마시면 순위가 나와요.</p>'}`}
 function renderStats(){const t=today(),w=weekIdx(t),st=streaks(),g=weekGram(w);
   const days=diff(S.start,t)+1,logged=Object.keys(D).filter(k=>k>=S.start&&k<=t),act=logged.reduce((a,k)=>a+dayTotal(k),0),saved=bank().std;
