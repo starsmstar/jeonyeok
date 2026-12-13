@@ -1662,7 +1662,7 @@ function obDraw(){const s=ob.step;sheetLock=!ob.only;
   const pick=(sel,f)=>{const el=$(sel);if(el)el.onclick=e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);obDraw()}}};
   const on=$('#oName');if(on)on.oninput=e=>{ob.name=e.target.value};
   pick('#oSex',v=>ob.sex=v);pick('#oUnit',v=>ob.unit=+v);pick('#oRate',v=>ob.rate=v);
-  $('#sheet').querySelectorAll('[data-q]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(b){ob.a[+g.dataset.q]=+b.dataset.v;obDraw()}});
+  $('#sheet').querySelectorAll('[data-q]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+g.dataset.q;ob.a[i]=+b.dataset.v;g.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));const nx=$('#oNext');if(nx)nx.disabled=ob.a.includes(null);const nq=ob.a.findIndex((v,j)=>j>i&&v==null),to=nq>=0?$('#sheet').querySelector(`[data-q="${nq}"]`).closest('.q'):nx;if(to)setTimeout(()=>to.scrollIntoView({behavior:'smooth',block:nq>=0?'start':'center'}),120)});
   if(s===3){const up=()=>{ob.baseline=Math.max(1,+$('#oBase').value||1);ob.target=Math.max(0,+$('#oTarget').value||0);$('#oPrev').textContent='주별 목표: '+plan(ob.baseline,ob.target,ob.rate).join(' → ')+'잔'+(ob.rate==='instant'&&ob.baseline>=28?' · 갑자기 끊으면 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')};$('#oBase').oninput=up;$('#oTarget').oninput=up;up()}
   $('#oNext').onclick=()=>{
     if(s===0){S.sex=ob.sex;S.unit=ob.unit;S.name=cleanName(ob.name)||'온이';ob.step=1;obDraw()}
