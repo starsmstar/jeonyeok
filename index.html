@@ -565,7 +565,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
   <div class="panel hide" id="fbPanel"><h2>의견 보내기</h2><p class="small">써 보신 느낌을 알려 주세요. 좋았던 점, 불편했던 점 모두 큰 도움이 돼요. 이름이나 기록은 보내지 않아요.</p><div class="row"><span></span><a class="btn sea" id="fbBtn" target="_blank" rel="noopener">의견 보내기</a></div></div>
   <script>(function(){var u='https://docs.google.com/forms/d/e/1FAIpQLSdBZH27aQ-VJ3VnLoms7MgMPdNIbWNKQCOqex0kJNqqZrjwpA/viewform';if(u){var b=document.getElementById('fbBtn');b.href=u;document.getElementById('fbPanel').classList.remove('hide')}})()</script>
   <div class="panel small"><h2 style="color:var(--ink)">근거와 한계</h2>
-    표준잔·위험 음주: 미국 NIAAA — 남성 하루 4잔·주 14잔, 여성 하루 3잔·주 7잔을 넘으면 위험 음주, 2시간 안에 남성 5잔·여성 4잔 이상은 폭음. 자가 점검: WHO AUDIT 앞 3문항(AUDIT-C), 남성 4점·여성 3점 이상 양성. 알코올 1g = 7kcal. 술 생각은 대개 수십 분 안에 가라앉는다는 '충동 파도타기(urge surfing)'를 타이머로 옮겼어요. 이 앱은 진단이나 치료 도구가 아니에요.</div>
+    표준잔·위험 음주: 미국 NIAAA — 남성 하루 4잔·주 14잔, 여성 하루 3잔·주 7잔을 넘으면 위험 음주, 2시간 안에 남성 5잔·여성 4잔 이상은 폭음. 자가 점검: 한국판 AUDIT(AUDIT-K) 앞 3문항(AUDIT-C). 잔은 술마다 그 술의 잔으로 세요. 남성 5점·여성 4점 이상이면 위험 음주 가능성(Lee 2018, 국내 응급실 성인 640명), 남성 7점·여성 6점 이상이면 위험이 높은 점수(Kwon 2013, 국내 대학생 387명 진단 면담과 비교). 알코올 1g = 7kcal. 술 생각은 대개 수십 분 안에 가라앉는다는 '충동 파도타기(urge surfing)'를 타이머로 옮겼어요. 이 앱은 진단이나 치료 도구가 아니에요.</div>
 </section>
 
 <!-- ===== 하단 탭 ===== -->
@@ -662,7 +662,7 @@ const OLDK={hut:'stove',garden:'shelf',light:'sign',tea:'table',dock:'table'},OL
 const RATES=[['steady','천천히',1],['steeper','조금 빠르게',2],['fastest','빠르게',3],['instant','바로']];
 const AUDIT=[['술을 얼마나 자주 마시나요?',['전혀 안 마심','월 1회 이하','월 2~4회','주 2~3회','주 4회 이상']],
  ['마시는 날 보통 몇 잔?',['1~2잔','3~4잔','5~6잔','7~9잔','10잔 이상'],'맥주 1캔, 소주 1잔, 와인 1잔이 다 1잔이에요.<br>소주 1병이면 7잔이에요.'],
- ['한 번에 6잔 이상 마시는 일은?',['전혀 없음','월 1회 미만','월 1회','주 1회','거의 매일']]];
+ ['한 번 마실 때 소주 1병 또는 맥주 4병 이상 마시는 일은?',['전혀 없음','월 1회 미만','월 1회','주 1회','거의 매일']]];
 const SOS_TIPS=['술 생각은 파도 같아요. 올라왔다가 반드시 내려가요.','물 한 컵을 천천히 마셔 볼까요?','지금 몸 어디가 술을 원하는지 느껴 보세요. 목? 어깨? 가슴?','10분만 지나면 훨씬 약해져 있을 거예요.','따뜻한 차나 탄산수를 손에 들고 있어 보세요.','오늘 술을 줄이고 싶었던 이유를 하나 떠올려 봐요.','배가 고프진 않나요? 따뜻한 국이나 간단한 한 끼부터 먹어요.'];
 
 const blank=()=>({v:4,cur:'₩',goal:{name:'여행 자금',amt:500000},saveBase:null,calDone:false,onboarded:false,sex:'m',unit:14,baseline:15,target:7,rate:'steady',start:today(),coins:5,price:2000,
@@ -1506,7 +1506,7 @@ function storyList(){const n=STORDER.filter(stOpen).length;sheet(`<h2>동네 이
   const el=$('#storiesS'),op=STORDER.filter(stOpen),nx=STORDER.find(id=>!stOpen(id));
   el.innerHTML=op.map(id=>{const [shop,who]=STORY[id],nw=!(S.stRead||{})[id];return `<button class="strow" data-st="${id}"><b>${shop}</b><span>${who}</span>${nw?'<em>NEW</em>':''}</button>`}).join('')+(nx?`<button class="strow lock" disabled><b>다음 이야기</b><span>${stHow(nx)}</span></button>`:'');
   el.onclick=e=>{const b=e.target.closest('[data-st]');if(b&&!b.disabled)storySheet(b.dataset.st)}}
-function auditMsg(s){if(s>=8)return '위험이 높은 점수예요. 의사나 전문 상담과 함께 줄여 가길 권해요.';if(s>=(S.sex==='f'?3:4))return '위험 음주 가능성이 있는 점수예요. 지금처럼 줄여 가는 게 도움이 돼요.';return '낮은 위험 범위예요.'}
+function auditMsg(s){const f=S.sex==='f';if(s>=(f?6:7))return '위험이 높은 점수예요. 의사나 전문 상담과 함께 줄여 가면 훨씬 수월해요.';if(s>=(f?4:5))return '위험 음주 가능성이 있는 점수예요. 지금처럼 줄여 가는 게 도움이 돼요.';return '낮은 위험 범위예요.'}
 
 /* ---------- 설정 ---------- */
 let cf=null;
