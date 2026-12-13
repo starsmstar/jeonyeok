@@ -432,7 +432,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
   <div id="banner"></div>
   <div id="todayBox"></div>
   <div class="mini"><button class="mchip" id="wkMini"></button><button class="mchip" id="qline"></button></div>
-  <button class="tdsos" id="tdSos">술 생각이 날 때 · 10분 버티기</button>
+  <button class="tdsos" id="tdSos">술 생각이 날 때 10분 쉬어 가기</button>
 </section>
 <p class="news" id="news"></p>
 </main>
@@ -661,9 +661,9 @@ const ITEMS={sign:{name:'간판',x:15,y:60,w:21,desc:'골목 끝까지 불을 �
 const OLDK={hut:'stove',garden:'shelf',light:'sign',tea:'table',dock:'table'},OLDV={gull:'sparrow',crab:'cat',star:'squirrel',turtle:'rabbit',jelly:'hedgehog',hermit:'raccoon',dolphin:'dog',whale:'owl'};
 const RATES=[['steady','천천히',1],['steeper','조금 빠르게',2],['fastest','빠르게',3],['instant','바로']];
 const AUDIT=[['술을 얼마나 자주 마시나요?',['전혀 안 마심','월 1회 이하','월 2~4회','주 2~3회','주 4회 이상']],
- ['마시는 날 보통 몇 잔?',['1~2잔','3~4잔','5~6잔','7~9잔','10잔 이상'],'맥주 1캔, 소주 1잔, 와인 1잔이 다 1잔이에요.<br>소주 1병이면 7잔이에요.'],
- ['한 번 마실 때 소주 1병 또는 맥주 4병 이상 마시는 일은?',['전혀 없음','월 1회 미만','월 1회','주 1회','거의 매일']]];
-const SOS_TIPS=['술 생각은 파도 같아요. 올라왔다가 반드시 내려가요.','물 한 컵을 천천히 마셔 볼까요?','지금 몸 어디가 술을 원하는지 느껴 보세요. 목? 어깨? 가슴?','10분만 지나면 훨씬 약해져 있을 거예요.','따뜻한 차나 탄산수를 손에 들고 있어 보세요.','오늘 술을 줄이고 싶었던 이유를 하나 떠올려 봐요.','배가 고프진 않나요? 따뜻한 국이나 간단한 한 끼부터 먹어요.'];
+ ['술을 마시는 날에는 보통 몇 잔 마시나요?',['1~2잔','3~4잔','5~6잔','7~9잔','10잔 이상'],'맥주 1캔, 소주 1잔, 와인 1잔이 다 1잔이에요.<br>소주 1병이면 7잔이에요.'],
+ ['한 번에 소주 1병 또는 맥주 4병 이상 마시는 일은 얼마나 자주 있나요?',['전혀 없음','월 1회 미만','월 1회','주 1회','거의 매일']]];
+const SOS_TIPS=['술 생각은 파도 같아요. 올라왔다가 반드시 내려가요.','물 한 컵을 천천히 마셔 볼까요?','술 생각이 나는 지금, 몸 어디에 힘이 들어가 있는지 살펴봐요. 목이나 어깨, 가슴은 어때요?','10분만 지나면 훨씬 약해져 있을 거예요.','따뜻한 차나 탄산수를 손에 들고 있어 보세요.','오늘 술을 줄이고 싶었던 이유를 하나 떠올려 봐요.','배가 고프진 않나요? 따뜻한 국이나 간단한 한 끼부터 먹어요.'];
 
 const blank=()=>({v:4,cur:'₩',goal:{name:'여행 자금',amt:500000},saveBase:null,calDone:false,onboarded:false,sex:'m',unit:14,baseline:15,target:7,rate:'steady',start:today(),coins:5,price:2000,
  items:{sign:{lv:1,dmg:false},stove:{lv:1,dmg:false},shelf:{lv:1,dmg:false},table:{lv:1,dmg:false}},
@@ -678,16 +678,16 @@ function calib(){const ks=Object.keys(D).filter(k=>k>=S.start&&k<addD(S.start,14
 function drawBank(){const B=bank(),g=S.goal||{name:'여행 자금',amt:500000},p=g.amt?Math.min(1,B.amt/g.amt):0;
   $('#bankBtn').innerHTML=`<span class="jar" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="9" y="6" width="22" height="5" rx="2" fill="#c98a5a"/><path d="M8 13q0-2 2-2h20q2 0 2 2v19q0 4-4 4H12q-4 0-4-4z" fill="#fff8" stroke="#d9b98f" stroke-width="1.5"/><rect x="10" y="${36-Math.max(3,Math.round(p*20))}" width="20" height="${Math.max(3,Math.round(p*20))}" rx="2" fill="#e7b52c"/><circle cx="16" cy="${33-Math.round(p*12)}" r="3" fill="#f6d36b" stroke="#c99a1c"/><circle cx="24" cy="${31-Math.round(p*10)}" r="3" fill="#f6d36b" stroke="#c99a1c"/></svg></span><span class="bt"><span>아낀 술값 · 대략</span><small>${esc(g.name)}까지 ${Math.round(p*100)}%${calib()?' · 기준 확인':''}</small></span><b>${money(B.amt)}</b><i class="meter"><i style="width:${Math.max(p*100,p>0?3:0)}%"></i></i>`}
 function bankSheet(){const B=bank(),g=S.goal||{name:'여행 자금',amt:500000},c=calib();
-  sheet(`<h2>아낀 술값 ${money(B.amt)}</h2><p>시작 전 주 ${B.base}잔 기준으로, 기록한 ${B.days}일 동안 ${Math.round(B.std)}잔 덜 마셨어요. 1잔 ${money(S.price||0)}로 계산한 대략의 금액이에요.</p>
-   ${c?`<div class="warn">첫 2주 기록은 주 ${c.w}잔 정도예요. 처음 적은 주 ${c.b}잔보다 꽤 적어서 아낀 돈이 부풀었을 수 있어요. 계산 기준만 바꾸고 주간 목표는 그대로 둬요.<div class="btns" style="margin-top:8px"><button class="btn soft" id="calNo">그대로 둘게요</button><button class="btn sea" id="calYes">주 ${c.w}잔으로</button></div></div>`:''}
+  sheet(`<h2>아낀 술값 ${money(B.amt)}</h2><p>시작 전엔 일주일에 ${B.base}잔 마셨어요. ${Math.round(B.std)>0?`그때와 비교하면 기록한 ${B.days}일 동안 ${Math.round(B.std)}잔 덜 마셨어요.`:`기록한 ${B.days}일은 아직 그때보다 줄지 않았어요. 덜 마신 만큼 여기에 쌓여요.`} 한 잔에 ${money(S.price||0)}씩 잡아 계산했어요.</p>
+   ${c?`<div class="warn">첫 2주 기록을 보면 일주일에 ${c.w}잔쯤 마셨어요. 처음 적은 ${c.b}잔을 기준으로 하면 아낀 술값이 실제보다 크게 나올 수 있어요. 주간 목표는 그대로 두고 계산 기준만 바꿔요.<div class="btns" style="margin-top:8px"><button class="btn soft" id="calNo">그대로 둘게요</button><button class="btn sea" id="calYes">기준을 ${c.w}잔으로</button></div></div>`:''}
    <div class="q"><p>모아서 하고 싶은 일</p><div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px"><input id="gName" maxlength="16" value="${esc(g.name)}" aria-label="목표 이름"><input id="gAmt" type="number" inputmode="numeric" min="0" value="${g.amt}" aria-label="목표 금액"></div><p class="small" style="margin-top:6px">예: 제주 여행, 새 운동화, 부모님 선물</p></div>
-   <p class="small">진짜 통장 돈은 아니에요. 아낀 만큼 실제로 따로 모아 두면 목표가 훨씬 가까워져요.</p>
+   <p class="small">앱이 계산한 금액이라 실제로 모인 돈은 아니에요. 그만큼 따로 저금해 두면 목표에 훨씬 빨리 닿아요.</p>
    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="gSave">목표 저장</button></div>`);
   const y=$('#calYes'),n=$('#calNo');if(y)y.onclick=()=>{S.saveBase=c.w;S.calDone=true;saveState();bankSheet();render()};if(n)n.onclick=()=>{S.calDone=true;saveState();bankSheet();render()};
   $('#gSave').onclick=()=>{const nm=String($('#gName').value||'').replace(/[<>"'&\n]/g,'').trim()||'모으고 싶은 것',am=Math.max(0,Math.round(+$('#gAmt').value||0));S.goal={name:nm.slice(0,16),amt:am};saveState();close();toast('목표를 저장했어요');render()}}
 const APP_URL='https://starsmstar.github.io/jeonyeok/';
 function remParts(){const v=($('#remT')&&$('#remT').value)||S.remT||'21:00',[h,m]=v.split(':').map(Number),d=new Date();d.setDate(d.getDate()+(d.getHours()*60+d.getMinutes()>=h*60+m?1:0));const ds=key(d).replace(/-/g,''),hh=pad(h)+pad(m)+'00',e=new Date(d);e.setHours(h,m+5);return{st:ds+'T'+hh,en:ds+'T'+pad(e.getHours())+pad(e.getMinutes())+'00',v}}
-const REM_T='저녁 한 그릇 기록하기',REM_D='오늘 마신 것(안 마셨으면 안 마셨다고)을 기록해요. 기록을 이어가면 가게가 커져요. '+APP_URL;
+const REM_T='저녁 한 그릇 기록하기',REM_D='오늘 마신 양을 기록해요. 안 마신 날도 기록해 주세요. 기록을 이어 가면 가게가 커져요. '+APP_URL;
 function remGoogle(){const r=remParts();S.remT=r.v;S.remSet=today();saveState();window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(REM_T)+'&details='+encodeURIComponent(REM_D)+'&dates='+r.st+'/'+r.en+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY'),'_blank');toast('캘린더 창에서 저장을 눌러 주세요');render()}
 function remIcs(){const r=remParts();S.remT=r.v;S.remSet=today();saveState();const now=new Date(),z=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jeonyeok-hangeureut//KO','BEGIN:VEVENT','UID:'+Date.now()+'@jeonyeok','DTSTAMP:'+z,'DTSTART:'+r.st,'DTEND:'+r.en,'RRULE:FREQ=DAILY','SUMMARY:'+REM_T,'DESCRIPTION:'+REM_D,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+REM_T,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -695,7 +695,7 @@ function remIcs(){const r=remParts();S.remT=r.v;S.remSet=today();saveState();con
   const dl=window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
   dl.then(d=>{if(d)return d.save({filename:fn,data:ics}).then(()=>toast('받은 파일을 열어 캘린더에 추가해 주세요'),e=>{if(!e||e.code!=='declined')fail()});
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('받은 파일을 열어 캘린더에 추가해 주세요')}catch(e){fail()}});render()}
-function remSheet(){sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2>기록을 잊지 않게</h2><p>매일 같은 시각에 휴대폰 캘린더가 「저녁 한 그릇 기록하기」를 알려 줘요. 기록을 하루 이틀 놓치면 가게 설비가 망가지니, 알림을 넣어 두면 든든해요.</p><div class="q"><p>알림 시각</p><input id="remT" type="time" value="${S.remT||'21:00'}"></div><div class="btns"><button class="btn soft" id="remI2">아이폰 캘린더</button><button class="btn sea" id="remG2">구글 캘린더</button></div><p class="small" style="text-align:center;margin-top:10px"><button class="small" data-close id="remLater" style="min-height:36px">나중에 할게요</button></p>`);
+function remSheet(){sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2>기록을 잊지 않게</h2><p>휴대폰 캘린더에 넣어 두면 매일 같은 시간에 「저녁 한 그릇 기록하기」 알림이 와요. 기록을 이틀 넘게 비우면 가게 설비가 하나 망가지니, 알림이 있으면 든든해요.</p><div class="q"><p>알림 시각</p><input id="remT" type="time" value="${S.remT||'21:00'}"></div><div class="btns"><button class="btn soft" id="remI2">아이폰 캘린더</button><button class="btn sea" id="remG2">구글 캘린더</button></div><p class="small" style="text-align:center;margin-top:10px"><button class="small" data-close id="remLater" style="min-height:36px">나중에 할게요</button></p>`);
   $('#remG2').onclick=()=>{remGoogle();close()};$('#remI2').onclick=()=>{remIcs();close()};$('#remLater').onclick=()=>{S.remLater=today();saveState()}}
 const STAGES=[{n:'골목 노점',from:1,bg:'yard1'},{n:'작은 밥집',from:3,bg:'yard2'},{n:'2호점',from:6,bg:'yard3'},{n:'꼬마빌딩',from:9,bg:'yard4'},{n:'큰 빌딩',from:15,bg:'yard5'},{n:'아침 차밭 동네',from:22,bg:'yard6'},{n:'한옥 별관',from:28,bg:'yard7'},{n:'한옥 단지',from:35,bg:'yard8'},{n:'우리 가게 거리',from:42,bg:'yard9'},{n:'언덕 위 큰집',from:50,bg:'yard10'}];
 /* 큰 단계 사이 레벨마다 마당 가장자리에 하나씩 */
@@ -707,7 +707,7 @@ const SEASON=()=>{let o=null;try{o=localStorage.getItem('isle.season')}catch(e){
 /* 레벨이 되면 살 수 있는 장식 중 아직 안 산 첫 번째 */
 const decoNext=()=>DECOS.find(d=>lvl().n>=d.from&&!(S.decos||{})[d.id]);
 function decoSheet(id){const d=DECOS.find(x=>x.id===id),own=(S.decos||{})[id],lock=lvl().n<d.from,short=d.c-S.coins;
-  sheet(`<img class="hero" src="assets/deco-${d.id}.webp" alt=""><h2 style="text-align:center">${d.n}</h2><p style="text-align:center">${own?`${md(own)}에 마당에 놓았어요.`:lock?`가게 레벨 ${d.from}이 되면 놓을 수 있어요.`:`마당에 ${eul(d.n)} 놓을까요? 모은 코인으로 꾸며요. 코인을 써도 레벨은 그대로예요.`}</p>${!own&&!lock&&short>0?`<p class="small" style="text-align:center">${short}코인이 더 필요해요</p>`:''}
+  sheet(`<img class="hero" src="assets/deco-${d.id}.webp" alt=""><h2 style="text-align:center">${d.n}</h2><p style="text-align:center">${own?`${md(own)}, 마당에 놓았어요.`:lock?`가게 레벨 ${d.from}이 되면 놓을 수 있어요.`:`마당에 ${eul(d.n)} 놓을까요? 모은 코인으로 꾸며요. 코인을 써도 레벨은 그대로예요.`}</p>${!own&&!lock&&short>0?`<p class="small" style="text-align:center">${short}코인이 더 필요해요</p>`:''}
    <div class="btns"><button class="btn soft" data-close>닫기</button>${!own&&!lock?`<button class="btn sea" id="dBuy" ${short>0?'disabled':''}>놓기 · ${d.c}코인</button>`:''}</div>`);
   const b=$('#dBuy');if(b)b.onclick=()=>{if(S.coins<d.c)return;S.coins-=d.c;S.decos=S.decos||{};S.decos[id]=today();saveState();close();render();toast(`마당에 ${ga(d.n)} 생겼어요`);confetti()}}
 const stageOf=n=>STAGES.filter(x=>n>=x.from).pop();
@@ -730,13 +730,13 @@ const VIS=[
  {id:'owl',name:'부엉이 부엉',x:22,y:32,w:10,m:'fly',how:'가게 레벨 5가 되면',line:'밤늦게까지 불 켜진 따뜻한 가게는 여기뿐이에요.',ok:()=>lvl().n>=5},
  {id:'duck',name:'오리 꽥꽥',x:60,y:58,w:9,how:'기록을 5번 남기면',line:'오늘도 기록했어요? 저는 꽥꽥 박수 칠게요!',mk:'logs',mt:5,ok:()=>MET.logs()>=5},
  {id:'chick',name:'병아리 삐약',x:14,y:72,w:9,how:'아침 몸 상태를 3번 누르면',line:'아침이 상쾌하면 저도 삐약삐약 노래가 나와요.',mk:'am',mt:3,ok:()=>MET.am()>=3},
- {id:'hamster',name:'햄스터 볼볼',x:80,y:72,w:9,how:'술 마신 날 상황을 5번 고르면',line:'볼에 기억을 차곡차곡! 언제 많이 마시는지 저도 같이 기억할게요.',mk:'tags',mt:5,ok:()=>MET.tags()>=5},
+ {id:'hamster',name:'햄스터 볼볼',x:80,y:72,w:9,how:'술 마신 날 상황을 5번 고르면',line:'볼주머니에 차곡차곡 담아 뒀어요! 어떤 날 많이 마시는지 저도 같이 기억할게요.',mk:'tags',mt:5,ok:()=>MET.tags()>=5},
  {id:'frog',name:'개구리 퐁당',x:30,y:80,w:9,how:'요리사와 3번 이야기하면',line:'퐁당! 말동무가 필요하면 언제든 불러요.',mk:'chats',mt:3,ok:()=>MET.chats()>=3},
  {id:'pig',name:'아기돼지 꿀꿀',x:38,y:60,w:9,how:'집밥을 처음 한 그릇 먹으면',line:'따끈한 밥 한 그릇이 최고죠. 꿀꿀!',mk:'cooked',mt:1,ok:()=>MET.cooked()>=1},
  {id:'penguin',name:'펭귄 뒤뚱',x:70,y:80,w:9,how:'이틀 연속 안 마시면',line:'뒤뚱뒤뚱 걸어도 이틀이나 왔어요. 대단해요!',mk:'dryLong',mt:2,ok:()=>MET.dryLong()>=2},
  {id:'magpie',name:'까치 깍깍',x:74,y:30,w:9,m:'fly',how:'계획을 3번 지키면',line:'좋은 소식 물어 왔어요. 계획 세 번 지킨 거요!',mk:'kept',mt:3,ok:()=>MET.kept()>=3},
  {id:'mole',name:'두더지 땅콩',x:60,y:58,w:9,how:'밥그릇 뚜껑을 3번 열면',line:'땅속까지 밥 냄새가 솔솔 내려왔어요.',mk:'chests',mt:3,ok:()=>MET.chests()>=3},
- {id:'sheep',name:'양 몽실',x:14,y:72,w:9,how:'기록을 14번 남기면',line:'두 주 동안 꼬박꼬박. 몽실몽실 기분이 좋아요.',mk:'logs',mt:14,ok:()=>MET.logs()>=14},
+ {id:'sheep',name:'양 몽실',x:14,y:72,w:9,how:'기록을 14번 남기면',line:'기록이 벌써 14번이에요. 몽실몽실 기분이 좋아요.',mk:'logs',mt:14,ok:()=>MET.logs()>=14},
  {id:'fox',name:'여우 노을',x:80,y:72,w:9,how:'14일 연속으로 기록하면',line:'노을 질 때마다 불이 켜져 있더라고요. 이 집 단골 할래요.',mk:'logLong',mt:14,ok:()=>MET.logLong()>=14},
  {id:'goat',name:'염소 메에',x:30,y:80,w:9,how:'안 마신 날이 10일이 되면',line:'열 번이나 맑은 저녁을 보냈네요. 메에~',mk:'dry',mt:10,ok:()=>MET.dry()>=10},
  {id:'koala',name:'코알라 졸졸',x:38,y:60,w:9,how:'아침 몸 상태를 10번 누르면',line:'푹 잔 아침이 쌓이니까 저도 졸음이 행복해요.',mk:'am',mt:10,ok:()=>MET.am()>=10},
@@ -752,13 +752,13 @@ const VIS=[
  {id:'redpanda',name:'레서판다 단풍',x:14,y:72,w:9,how:'설비 4개를 모두 Lv.2 이상으로 키우면',line:'가게 구석구석 다 반짝여요!',mk:'lvAll',mt:2,ok:()=>MET.lvAll()>=2},
  {id:'alpaca',name:'알파카 뭉게',x:80,y:72,w:9,how:'레시피를 10개 모으면',line:'레시피 부자! 뭉게뭉게 맛있는 냄새가 나요.',mk:'recipes',mt:10,ok:()=>MET.recipes()>=10},
  {id:'badger',name:'오소리 뚝배기',x:30,y:80,w:9,how:'안 마신 날이 30일이 되면',line:'맑은 저녁이 한 달 치. 뚝배기처럼 오래 따뜻해요.',mk:'dry',mt:30,ok:()=>MET.dry()>=30},
- {id:'otter',name:'수달 해미',x:38,y:60,w:9,how:'주간 목표를 4번 지키면',line:'물결 건너 소문 듣고 왔어요. 한 달 내내 목표를 지켰다면서요?',mk:'weeks',mt:4,ok:()=>MET.weeks()>=4},
+ {id:'otter',name:'수달 해미',x:38,y:60,w:9,how:'주간 목표를 4번 지키면',line:'물결 건너 소문 듣고 왔어요. 주간 목표를 네 번이나 지켰다면서요?',mk:'weeks',mt:4,ok:()=>MET.weeks()>=4},
  {id:'tiger',name:'호랑이 어흥',x:70,y:80,w:9,how:'7일 연속 안 마시면',line:'일주일 내내 맑았어요. 어흥, 멋져요!',mk:'dryLong',mt:7,ok:()=>MET.dryLong()>=7},
  {id:'crane',name:'두루미 학',x:74,y:30,w:9,m:'fly',how:'30일 연속으로 기록하면',line:'한 달을 하루도 안 빼고. 오래오래 함께해요.',mk:'logLong',mt:30,ok:()=>MET.logLong()>=30},
  {id:'lion',name:'사자 갈기',x:60,y:58,w:9,how:'설비 4개를 모두 Lv.3으로 키우면',line:'이 골목의 왕은 이 가게예요.',mk:'lvAll',mt:3,ok:()=>MET.lvAll()>=3},
  {id:'polarbear',name:'북극곰 눈송이',x:14,y:72,w:9,how:'술 생각을 30번 넘기면',line:'서른 번의 파도를 넘었어요. 눈송이처럼 단단해요.',mk:'urges',mt:30,ok:()=>MET.urges()>=30},
  {id:'giraffe',name:'기린 목도리',x:80,y:72,w:9,how:'기록을 60번 남기면',line:'두 달 치 기록이 목도리만큼 길어졌어요.',mk:'logs',mt:60,ok:()=>MET.logs()>=60},
- {id:'elephant',name:'코끼리 뿌우',x:30,y:80,w:9,how:'주간 목표를 8번 지키면',line:'두 달 동안 목표를 지켰어요. 코끼리는 절대 안 잊어요!',mk:'weeks',mt:8,ok:()=>MET.weeks()>=8},
+ {id:'elephant',name:'코끼리 뿌우',x:30,y:80,w:9,how:'주간 목표를 8번 지키면',line:'주간 목표를 여덟 번이나 지켰네요. 코끼리는 절대 안 잊어요!',mk:'weeks',mt:8,ok:()=>MET.weeks()>=8},
  {id:'dragon',name:'아기용 불씨',x:22,y:32,w:9,m:'fly',how:'기록을 100번 남기면',line:'전설의 백 번째 기록! 이 가게 불씨는 제가 지킬게요.',mk:'logs',mt:100,ok:()=>MET.logs()>=100}];
 const GUESTS=[[67,62],[66,72],[40,84],[60,85],[31,58],[42,56],[58,56],[68,77],[36,64],[45,64],[27,68],[73,69]];
 const QSPOT=[[45,61.5],[47.5,66],[50,70.5],[52.5,75],[55,79.5]];
@@ -799,16 +799,16 @@ function mapSheet(mi){const L=lvl();if(mi==null||typeof mi==='object')mi=L.n>=M2
    <div class="map"><img src="assets/${MP.img}.webp" alt="${MP.alt}">${PL.slice().sort((a,b)=>a.y-b.y).map(p=>{const c=LOTC[p.id];
      if(owned(p))return `<button class="plot" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%" aria-label="${p.n}"><img src="assets/${plotImg(p)}.webp" alt="">${p.id==='home'?'':`<span class="pcust">${STORY[p.id][0]} ${TCUST[p.id]}명</span>`}</button>`;
      return `<button class="lot${L.n>=p.from?' sale':''}" data-p="${p.id}" style="left:${c[0]}%;top:${c[1]}%">${L.n>=p.from?'계약하기':'Lv.'+p.from}</button>`}).join('')}</div>
-   <p class="small" style="margin-top:10px">땅은 꾸준히 기록해 레벨이 오르면 열려요. 아낀 술값과는 따로 셈해요. 진짜 돈은 통장에서 목표를 향해 모여요.</p>
+   <p class="small" style="margin-top:10px">땅은 꾸준히 기록해서 가게 레벨이 오르면 살 수 있어요. 아낀 술값과는 따로 계산해요. 실제 저금은 아낀 만큼 통장에 따로 모아 주세요.</p>
    <div class="btns"><button class="btn sea" data-close>닫기</button></div>`);
   $('#sheet').querySelector('.map').onclick=e=>{const b=e.target.closest('[data-p]');if(b)plotSheet(b.dataset.p)};
   $('#sheet').querySelector('.mtabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)mapSheet(+b.dataset.m)}}
 function deedLine(p){const d=(S.deeds||{})[p.id];if(!d)return '';const dd=parse(d.d);
-  return `${dd.getMonth()+1}월 ${dd.getDate()}일, ${d.st>0?`연속 기록 ${d.st}일째에`:`가게 레벨 ${d.lv}에`} 샀어요.${d.sv>0?` 그때까지 아낀 술값은 약 ${money(d.sv)} 정도였어요.`:''}`}
+  return `${dd.getMonth()+1}월 ${dd.getDate()}일, ${d.st>0?`연속 기록 ${d.st}일째에`:`가게 레벨 ${d.lv}에`} 샀어요.${d.sv>0?` 그때까지 아낀 술값은 ${money(d.sv)} 정도였어요.`:''}`}
 function plotSheet(id){const p=PLOTS.find(x=>x.id===id),L=lvl();
-  if(p.id==='home')return sheet(`<img class="deed" src="assets/${plotImg(p)}.webp" alt=""><h2 style="text-align:center">우리 밥집</h2><p style="text-align:center">${S.start?md(S.start)+'에 문을 연 ':''}${NM()}의 가게예요. 지금은 ${stageOf(L.n).n}, 하루 손님 약 ${townDay().shop}명.</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" data-close>닫기</button></div>`),$('#pBack').onclick=()=>mapSheet(p.m||1);
+  if(p.id==='home')return sheet(`<img class="deed" src="assets/${plotImg(p)}.webp" alt=""><h2 style="text-align:center">우리 밥집</h2><p style="text-align:center">${S.start?md(S.start)+'에 문을 연 ':''}${NM()}의 가게예요. 지금은 「${stageOf(L.n).n}」이고, 하루에 손님이 ${townDay().shop}명쯤 와요.</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" data-close>닫기</button></div>`),$('#pBack').onclick=()=>mapSheet(p.m||1);
   if(owned(p))return sheet(`<img class="deed" src="assets/${p.img}.webp" alt=""><h2 style="text-align:center">내 ${p.n} · ${STORY[p.id][0]}</h2><p style="text-align:center">이 건물은 ${deedLine(p)}</p><p class="small" style="text-align:center">${STORY[p.id][0]} 하루 손님 약 ${TCUST[p.id]}명, 그중 ${Math.round(TCUST[p.id]*.1)}명은 우리 밥집에도 들러요.</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" id="pStory">이웃 이야기</button></div>`),$('#pBack').onclick=()=>mapSheet(p.m||1),$('#pStory').onclick=()=>storySheet(p.id,()=>mapSheet(p.m||1));
-  if(L.n<p.from)return sheet(`<img class="deed" src="assets/${p.img}.webp" alt="" style="filter:grayscale(1);opacity:.45"><h2 style="text-align:center">아직 빈 땅</h2><p style="text-align:center">가게 레벨 ${p.from}이 되면 이 땅에 ${eul(p.n)} 올릴 수 있어요. 앞으로 ${need(p.from)-xp()}코인.</p><p class="small" style="text-align:center">이 건물에 들어오고 싶어 하는 이웃: ${STORY[p.id][0]} · 들어오면 동네 하루 손님 +${TCUST[p.id]}명</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" data-close>닫기</button></div>`),$('#pBack').onclick=()=>mapSheet(p.m||1);
+  if(L.n<p.from)return sheet(`<img class="deed" src="assets/${p.img}.webp" alt="" style="filter:grayscale(1);opacity:.45"><h2 style="text-align:center">아직 빈 땅</h2><p style="text-align:center">가게 레벨 ${p.from}이 되면 이 땅에 ${eul(p.n)} 올릴 수 있어요. 앞으로 ${need(p.from)-xp()}코인.</p><p class="small" style="text-align:center">「${STORY[p.id][0]}」이 이 건물에 들어오고 싶어 해요. 들어오면 동네 손님이 하루 ${TCUST[p.id]}명 늘어요.</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" data-close>닫기</button></div>`),$('#pBack').onclick=()=>mapSheet(p.m||1);
   sheet(`<img class="deed" src="assets/${p.img}.webp" alt=""><h2 style="text-align:center">${p.n} 계약서</h2><p style="text-align:center">가게 레벨 ${p.from}까지 꾸준히 기록해 온 덕분에 이 땅을 살 수 있어요. 코인은 들지 않아요.</p><div class="btns"><button class="btn soft" id="pBack">지도</button><button class="btn sea" id="pBuy">도장 찍기</button></div>`);
   $('#pBack').onclick=()=>mapSheet(p.m||1);
   $('#pBuy').onclick=()=>{S.deeds=S.deeds||{};S.deeds[p.id]={d:today(),st:logStreak().cur,lv:L.n,sv:Math.round(bank().amt)};saveState();render();
@@ -886,7 +886,7 @@ function telAsk(){if(!(TEL.url&&TEL.key)||S.tel!==undefined)return;CQ.push(()=>{
   $('#telYes').onclick=()=>{S.tel=true;saveState();close();tel('consent');tel('open')};$('#telNo').onclick=()=>{S.tel=false;saveState();close()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('#cfTel [data-v]');if(!b)return;S.tel=b.dataset.v==='1';saveState();$('#cfTel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(S.tel)tel('open');toast(S.tel?'사용 통계를 보내요. 마신 양은 보내지 않아요':'사용 통계를 보내지 않아요')});
 const HELLO_TIPS=[{"k": "잠", "t": "술은 잠을 빨리 들게 해도, 새벽의 깊은 잠과 꿈꾸는 잠(REM)을 줄여요. 술 마신 다음 날 개운하지 않은 이유예요."}, {"k": "간", "t": "간은 한 시간에 대략 표준잔 1잔 정도만 처리해요. 커피나 찬물, 사우나로는 빨라지지 않아요."}, {"k": "열량", "t": "알코올은 1g에 7kcal예요. 맥주 한 캔(355ml)이 150kcal 안팎, 소주 한 병은 400kcal가 넘어요."}, {"k": "식사", "t": "빈속에 마시면 혈중알코올농도가 더 빨리, 더 높이 올라가요. 밥을 먼저 먹고 시작하세요."}, {"k": "물", "t": "술 한 잔에 물 한 잔. 마시는 속도가 느려져서 전체 양이 자연스럽게 줄어요."}, {"k": "암", "t": "알코올은 국제암연구소(IARC)가 정한 1군 발암물질이에요. 구강·식도·간·대장·유방암과 관련이 있고, 적게 마실수록 위험도 줄어요."}, {"k": "혈압", "t": "술을 줄이면 몇 주 안에 혈압이 내려가는 경우가 많아요. 줄인 만큼 효과가 있어요."}, {"k": "홍조", "t": "한두 잔에 얼굴이 금방 빨개진다면 알코올 분해 효소(ALDH2)가 약하다는 신호일 수 있어요. 이런 분은 식도암 위험이 더 커서 특히 적게 마시는 게 좋아요."}, {"k": "갈망", "t": "술 생각은 파도처럼 20~30분 안에 가장 높았다가 가라앉아요. 그 시간만 넘기면 돼요."}, {"k": "역류", "t": "술은 위산을 늘리고 식도 입구를 느슨하게 해서 속쓰림과 역류를 악화시킬 수 있어요."}, {"k": "탈수", "t": "알코올은 소변을 늘려 몸의 수분을 빼앗아요. 숙취의 두통과 갈증이 그래서 와요."}, {"k": "금단", "t": "매일 많이 마시던 분이 갑자기 끊으면 손떨림, 식은땀, 불안 같은 금단 증상이 올 수 있어요. 그럴 땐 혼자 버티지 말고 의사와 상의하세요."}, {"k": "근육", "t": "알코올은 운동 뒤 근육이 회복되고 자라는 과정을 늦춰요. 운동한 날 저녁엔 특히 쉬어 가세요."}, {"k": "뼈", "t": "과음은 뼈를 약하게 만들어 골다공증과 골절 위험을 높여요."}, {"k": "상처", "t": "술은 상처와 골절이 낫는 속도를 늦출 수 있어요. 수술 전후에는 특히 피하는 게 좋아요."}, {"k": "심장", "t": "과음한 뒤 심장이 불규칙하게 뛰는 부정맥(심방세동)이 생길 수 있어요. '휴일 심장 증후군'이라는 이름이 있을 정도예요."}, {"k": "지방간", "t": "술로 생긴 지방간은 술을 끊거나 크게 줄이면 몇 주 만에 좋아질 수 있어요. 간은 회복이 빠른 장기예요."}, {"k": "해장술", "t": "해장술은 숙취를 잠시 늦출 뿐 없애지 못해요. 간이 해야 할 일만 늘어나요."}, {"k": "약", "t": "감기약, 수면제, 진통제(특히 아세트아미노펜)와 술을 함께 먹으면 위험할 수 있어요. 약 먹는 날은 쉬어 가세요."}, {"k": "판단력", "t": "알코올은 판단력부터 떨어뜨려요. 그래서 두 잔째부터 '한 잔만 더'가 쉬워져요. 첫 잔 전에 정한 숫자가 중요한 이유예요."}, {"k": "표준잔", "t": "미국 기준 표준잔 1잔은 순수 알코올 14g이에요. 맥주 355ml(5%), 와인 150ml(12%), 위스키 44ml(40%)가 각각 1잔이에요."}, {"k": "소주", "t": "소주 한 병(360ml, 16.5%)에는 순수 알코올이 약 47g, 미국 표준잔으로 3잔이 넘게 들어 있어요."}, {"k": "성별", "t": "같은 양을 마셔도 여성은 몸의 수분 비율이 낮아 혈중알코올농도가 더 높게 올라가요."}, {"k": "습관", "t": "습관은 '신호 → 행동 → 보상'으로 굴러가요. 퇴근 후 술 대신 줄 다른 보상(샤워, 산책, 좋아하는 간식)을 미리 정해 두세요."}, {"k": "운동", "t": "10분 걷기만으로도 술 생각이 줄어드는 데 도움이 될 수 있어요."}, {"k": "면역", "t": "과음은 면역 기능을 떨어뜨려 감기 같은 감염에 더 잘 걸리게 할 수 있어요."}, {"k": "운전", "t": "혈중알코올농도 기준은 한국 0.03%, 미국 대부분의 주는 0.08%예요. 한두 잔으로도 넘을 수 있으니 마신 날은 운전하지 마세요."}, {"k": "쉬는 날", "t": "일주일에 이틀 이상 연달아 안 마시는 날을 두면 몸이 회복할 시간이 생기고 전체 양도 줄어요."}, {"k": "대체 음료", "t": "탄산수에 레몬, 무알코올 맥주처럼 손에 쥘 음료가 있으면 '잔을 드는 습관'을 대신 채워 줘요."}, {"k": "속도", "t": "작은 잔으로, 한 모금씩 천천히. 같은 시간에 마시는 양이 줄어요."}];
-const HELLO_Q=[{"t": "천 리 길도 한 걸음부터.", "by": "노자"}, {"t": "물방울이 바위를 뚫는 것은 힘이 아니라 꾸준함 덕분이다.", "by": "오비디우스"}, {"t": "모든 일의 시작은 작다.", "by": "키케로"}, {"t": "작은 구멍 하나가 큰 배를 가라앉힌다.", "by": "벤저민 프랭클린"}, {"t": "일찍 자고 일찍 일어나면 건강하고, 부유하고, 지혜로워진다.", "by": "벤저민 프랭클린"}, {"t": "우리를 괴롭히는 것은 일 자체가 아니라 그 일에 대한 생각이다.", "by": "에픽테토스"}, {"t": "가장 큰 재산은 건강이다.", "by": "베르길리우스"}, {"t": "인내는 쓰지만 그 열매는 달다.", "by": "장 자크 루소"}, {"t": "작은 일에 충실한 사람은 큰일에도 충실하다.", "by": "누가복음 16장 10절"}, {"t": "행복은 습관이다. 몸에 익혀라.", "by": "엘버트 허버드"}, {"t": "남을 이기는 사람은 힘이 세지만, 자신을 이기는 사람은 강하다.", "by": "노자, 『도덕경』"}, {"t": "천천히 가는 것을 두려워 말고, 멈추는 것을 두려워하라.", "by": "중국 속담"}, {"t": "시작이 반이다.", "by": "속담"}, {"t": "넘어지는 것은 부끄러운 일이 아니다. 다시 일어나지 않는 것이 부끄러운 일이다.", "by": "속담"}, {"t": "한 잔을 덜 마신 저녁은, 내일 아침에 고맙다는 말로 돌아와요.", "by": "요리사의 한마디"}, {"t": "오늘 지킨 작은 약속이 쌓여서 내가 돼요.", "by": "요리사의 한마디"}, {"t": "완벽한 하루가 아니어도 괜찮아요. 어제보다 조금 나으면 돼요.", "by": "요리사의 한마디"}, {"t": "배가 든든하면 마음도 덜 흔들려요. 밥부터 먹어요.", "by": "요리사의 한마디"}, {"t": "오늘 마셨어도 기록했다면, 이미 잘하고 있는 거예요.", "by": "요리사의 한마디"}, {"t": "술 생각은 손님 같아요. 왔다가 반드시 돌아가요.", "by": "요리사의 한마디"}];
+const HELLO_Q=[{"t": "천 리 길도 한 걸음부터.", "by": "노자"}, {"t": "물방울이 바위를 뚫는 것은 힘이 아니라 꾸준함 덕분이다.", "by": "오비디우스"}, {"t": "모든 일의 시작은 작다.", "by": "키케로"}, {"t": "작은 구멍 하나가 큰 배를 가라앉힌다.", "by": "벤저민 프랭클린"}, {"t": "일찍 자고 일찍 일어나면 건강하고, 부유하고, 지혜로워진다.", "by": "벤저민 프랭클린"}, {"t": "우리를 괴롭히는 것은 일 자체가 아니라 그 일에 대한 생각이다.", "by": "에픽테토스"}, {"t": "가장 큰 재산은 건강이다.", "by": "베르길리우스"}, {"t": "인내는 쓰지만 그 열매는 달다.", "by": "장 자크 루소"}, {"t": "작은 일에 충실한 사람은 큰일에도 충실하다.", "by": "누가복음 16장 10절"}, {"t": "행복은 습관이다. 몸에 익혀라.", "by": "엘버트 허버드"}, {"t": "남을 이기는 사람은 힘이 세지만, 자신을 이기는 사람은 강하다.", "by": "노자, 『도덕경』"}, {"t": "천천히 가는 것을 두려워 말고, 멈추는 것을 두려워하라.", "by": "중국 속담"}, {"t": "시작이 반이다.", "by": "속담"}, {"t": "넘어지는 것은 부끄러운 일이 아니다. 다시 일어나지 않는 것이 부끄러운 일이다.", "by": "속담"}, {"t": "한 잔 덜 마신 저녁은 내일 아침이 먼저 알아줘요.", "by": "요리사의 한마디"}, {"t": "오늘 지킨 작은 약속 하나가 내일을 버티는 힘이 돼요.", "by": "요리사의 한마디"}, {"t": "완벽한 하루가 아니어도 괜찮아요. 어제보다 조금 나으면 돼요.", "by": "요리사의 한마디"}, {"t": "배가 든든하면 마음도 덜 흔들려요. 밥부터 먹어요.", "by": "요리사의 한마디"}, {"t": "오늘 마셨어도 기록했다면, 이미 잘하고 있는 거예요.", "by": "요리사의 한마디"}, {"t": "술 생각은 손님 같아요. 왔다가 반드시 돌아가요.", "by": "요리사의 한마디"}];
 document.addEventListener('click',e=>{const b=e.target.closest('#cfSplash [data-v]');if(!b)return;S.splash=b.dataset.v==='1';saveState();$('#cfSplash').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));toast(S.splash?'앱을 켤 때 건강 상식이나 명언을 보여 드려요':'이제 바로 시작해요')});
 function splashOn(){return S.onboarded&&S.splash!==false}
 function splashShow(){if(!splashOn()||$('#wst'))return;const i=S.spIdx||0;S.spIdx=i+1;saveState();const tip=i%2===0,T=tip?HELLO_TIPS[(i/2|0)%HELLO_TIPS.length]:HELLO_Q[((i-1)/2|0)%HELLO_Q.length],el=$('#splash');
@@ -900,9 +900,9 @@ function cheer(){if(!CQ.length&&helloPending&&S.onboarded&&!ob&&$('#veil').class
 function cheerLines(w){const t=today(),cur=w===weekIdx(t),ks=Array.from({length:7},(_,i)=>addD(weekStart(w),i)).filter(k=>k<=t&&k>=S.start),lb=cur?'이번 주':'지난주',L=[];
   const st=logStreak().cur;if(st>=2)L.push({id:'st',on:true,t:`${st}일째 하루도 안 빼고 술 기록을 남기고 있어.`});
   const logged=ks.filter(k=>D[k]).length;if(logged)L.push({id:'lg',on:!(st>=2),t:`${lb}엔 ${logged}일 술 기록을 남겼어.`});
-  const ok=weekTotal(w)<=goalOf(w);if(logged&&ok)L.push({id:'gl',on:true,t:cur?'이번 주는 내가 정한 만큼 안에서 잘 가고 있어.':'지난주엔 내가 정한 만큼을 지켰어!'});
+  const ok=weekTotal(w)<=goalOf(w);if(logged&&ok)L.push({id:'gl',on:true,t:cur?'이번 주는 아직 내가 정한 양을 넘기지 않았어.':'지난주엔 내가 정한 만큼을 지켰어!'});
   const dry=ks.filter(k=>D[k]&&dayTotal(k)===0).length;if(dry)L.push({id:'dr',on:true,t:`${lb}엔 술 안 마신 저녁이 ${dry}번 있었어.`});
-  const ur=ks.reduce((a,k)=>a+((S.urges||{})[k]||0),0);if(ur)L.push({id:'ur',on:true,t:`술 생각 날 때 ${ur}번은 참고 넘겼어.`});
+  const ur=ks.reduce((a,k)=>a+((S.urges||{})[k]||0),0);if(ur)L.push({id:'ur',on:true,t:`술 생각이 났는데 안 마시고 넘긴 게 ${ur}번이야.`});
   const tk=ks.filter(k=>tacOf(k)&&D[k]&&S.intent[k]!=null),tw=tk.filter(k=>dayTotal(k)<=S.intent[k]).length;if(tw)L.push({id:'tc',on:true,t:`술자리 ${tk.length}번 중 ${tw}번은 미리 정한 만큼만 마셨어.`});
   const ck=ks.filter(k=>S.paid[k+'cook']).length;if(ck)L.push({id:'ck',on:true,t:`저녁에 집밥을 ${ck}번 챙겨 먹었어.`});
   L.push({id:'lv',on:false,t:`술 줄이기 앱 속 내 가게가 레벨 ${lvl().n}까지 컸어.`});
@@ -944,11 +944,11 @@ function openChest(){const t=today();if(S.paid[t+'chest'])return toast('오늘 �
   sheet(`<span class="big">${chestSvg(true)}</span><h2 style="text-align:center">오늘의 밥상</h2><p style="text-align:center">할 일을 다 마쳤어요. ${fresh?'새 레시피를 받았어요.':'레시피를 다 모았어요. 오늘은 이 메뉴 어때요?'}</p>${recipeCard(r)}<div class="btns"><button class="btn sea" data-close>받기</button></div>`);confetti();render()}
 function levelSheet(){const L=lvl(),N=Math.max(PLOTS[PLOTS.length-1].from,STAGES[STAGES.length-1].from,L.n+1),st=stageOf(L.n),nx=STAGES.find(x=>x.from>L.n);
   sheet(`<div class="lvh"><h2>가게 레벨 ${L.n} · ${L.name}</h2>${lvQBtn()}</div>${lvHelpHtml()}<div class="meter" style="height:12px"><i style="width:${Math.round(L.p*100)}%;background:var(--coral)"></i></div><p class="small">다음 레벨까지 ${L.left}점 · 모은 코인 ${S.earned||0} + 설비 보너스 ${xp()-(S.earned||0)}</p><p class="small" style="margin-top:2px">지금 밥집 하루 손님 약 ${townDay().shop}명 · 동네 전체 약 ${townDay().total}명</p>
-   <div class="ladder">${STAGES.map(x=>`<div class="${L.n>=x.from?'':'lock'}${x===st?' on':''}"><img src="assets/${x.bg}.webp" alt=""><span>${x.n}</span><small>Lv.${x.from}</small></div>`).join('')}</div>${nx?`<p class="small" style="margin-top:6px">${eul(nx.n)} 열기까지 ${need(nx.from)-xp()}코인</p>`:'<p class="small" style="margin-top:6px">꼬마빌딩 사장님이 됐어요! 이제 동네 지도에서 건물을 하나씩 늘려 가요.</p>'}<div class="btns" style="margin-top:8px"><button class="btn soft" id="lsMap">동네 지도 보기</button></div><h3 style="margin:14px 0 0">마당 꾸미기</h3><p class="small">레벨이 되면 모은 코인으로 장식을 놓아요.</p><div class="dlist" id="lsDeco">${DECOS.map(d=>{const own=(S.decos||{})[d.id],lock=L.n<d.from;return `<button class="${lock?'lock':''}" data-d="${d.id}"><img src="assets/deco-${d.id}.webp" alt=""><b>${d.n}</b><small>${own?'놓았어요':lock?'Lv.'+d.from:d.c+'코인'}</small></button>`}).join('')}</div><p style="margin-top:10px">꾸준히 기록해 모은 코인이 쌓일수록 가게가 커지고 손님이 늘어요. 설비를 키우면 쓴 코인만큼 레벨 점수가 더해져 더 빨리 올라요.</p>
+   <div class="ladder">${STAGES.map(x=>`<div class="${L.n>=x.from?'':'lock'}${x===st?' on':''}"><img src="assets/${x.bg}.webp" alt=""><span>${x.n}</span><small>Lv.${x.from}</small></div>`).join('')}</div>${nx?`<p class="small" style="margin-top:6px">${nx.n}까지 ${need(nx.from)-xp()}코인 남았어요</p>`:'<p class="small" style="margin-top:6px">꼬마빌딩 사장님이 됐어요! 이제 동네 지도에서 건물을 하나씩 늘려 가요.</p>'}<div class="btns" style="margin-top:8px"><button class="btn soft" id="lsMap">동네 지도 보기</button></div><h3 style="margin:14px 0 0">마당 꾸미기</h3><p class="small">레벨이 되면 모은 코인으로 장식을 놓아요.</p><div class="dlist" id="lsDeco">${DECOS.map(d=>{const own=(S.decos||{})[d.id],lock=L.n<d.from;return `<button class="${lock?'lock':''}" data-d="${d.id}"><img src="assets/deco-${d.id}.webp" alt=""><b>${d.n}</b><small>${own?'놓았어요':lock?'Lv.'+d.from:d.c+'코인'}</small></button>`}).join('')}</div><p style="margin-top:10px">꾸준히 기록해 모은 코인이 쌓일수록 가게가 커지고 손님이 늘어요. 설비를 키우면 쓴 코인만큼 레벨 점수가 더해져 더 빨리 올라요.</p>
    <ul class="lvlist">${Array.from({length:N},(_,i)=>i+1).map(n=>`<li class="${n===L.n?'on':n>L.n?'lock':''}"><b>${n}</b><span>${lvName(n)}${STAGES.some(x=>x.from===n&&n>1)?' <em class="newtag">새 가게</em>':PLOTS.some(x=>x.from===n&&n>1)?' <em class="newtag">건물</em>':''}</span><span class="small" style="flex:none">하루 손님 ${guestsDay(n)}명 · ${need(n)}코인</span></li>`).join('')}</ul>
    <div class="btns"><button class="btn sea" data-close>닫기</button></div>`);$('#lsMap').onclick=mapSheet;lvHelpBind();$('#lsDeco').onclick=e=>{const b=e.target.closest('[data-d]');if(b)decoSheet(b.dataset.d)}}
 function lvQBtn(){return '<button class="qbtn" id="lvQ" aria-expanded="false" aria-controls="lvHelp" aria-label="레벨이 오르는 기준 보기">?</button>'}
-function lvHelpHtml(){const e=S.earned||0,b=xp()-e;return `<div class="lvhelp hide" id="lvHelp"><p><b>레벨 점수 = 모은 코인 + 설비 보너스</b></p><p>모은 코인은 써도 점수에서 빠지지 않아요. 설비를 키우는 데 쓴 코인은 점수에 한 번 더 더해져서 레벨이 더 빨리 올라요.</p><ul><li>Lv.1 → 2 키우기 · 12코인 · 점수 +12</li><li>Lv.2 → 3 키우기 · 24코인 · 점수 +24</li><li>설비 하나를 Lv.3까지 · +36점, 설비 4개 모두 · +144점</li><li>망가진 설비 고치기(5코인)는 점수에 더해지지 않아요</li></ul><p class="small" style="margin:0">지금 모은 코인 ${e} + 설비 보너스 ${b} = ${xp()}점 · 다음 레벨까지 ${lvl().left}점</p></div>`}
+function lvHelpHtml(){const e=S.earned||0,b=xp()-e;return `<div class="lvhelp hide" id="lvHelp"><p><b>레벨 점수 = 모은 코인 + 설비 보너스</b></p><p>모은 코인은 써도 점수에서 빠지지 않아요. 설비를 키우는 데 쓴 코인은 점수에 한 번 더 더해져서 레벨이 더 빨리 올라요.</p><ul><li>Lv.1 → 2 키우기 · 12코인 · 점수 +12</li><li>Lv.2 → 3 키우기 · 24코인 · 점수 +24</li><li>설비 하나를 Lv.3까지 키우면 36점, 4개 모두 키우면 144점이 더해져요</li><li>망가진 설비 고치기(5코인)는 점수에 더해지지 않아요</li></ul><p class="small" style="margin:0">지금은 모은 코인 ${e}에 설비 보너스 ${b}를 더해 ${xp()}점이에요. 다음 레벨까지 ${lvl().left}점 남았어요.</p></div>`}
 function lvHelpBind(){const q=$('#lvQ'),h=$('#lvHelp');if(q&&h)q.onclick=()=>{const o=h.classList.toggle('hide');q.setAttribute('aria-expanded',String(!o))}}
 function visSheet(id){const v=VIS.find(x=>x.id===id),has=!!S.visitors[id];
   sheet(`<span class="big" style="${has?'':'color:var(--ink)'}">${has?SV[id]:MYST}</span><h2 style="text-align:center">${has?v.name:'아직 못 만난 손님'}</h2><p style="text-align:center">${has?`“${v.line}”`:v.how+' 찾아와요.'}</p>${has?'':(()=>{const[a,b,lb]=vprog(v);return `<div class="meter" style="margin:8px 0 2px"><i style="width:${Math.round(a/b*100)}%"></i></div><p class="small" style="text-align:center">${lb} ${a}/${b}</p>`})()}${has?`<p class="small" style="text-align:center">${md(S.visitors[id])}에 처음 왔어요 · 조건: ${v.how}</p>`:''}<div class="btns"><button class="btn sea" data-close>닫기</button></div>`)}
@@ -1069,13 +1069,13 @@ function weekStory(R){const {w,ks,logged,tot,g,dry,base,ok,nx}=R,coins=Math.min(
    {c:'#5f8a46',h:`<div class="wcov"><span class="wpill">${md(ks[0])} – ${md(ks[6])}</span><h1>한 주<br>돌아보기</h1><p>${w+1}주차</p></div><img class="wpeek" src="assets/chef-happy.webp" alt="">`},
    {c:'#6f5fc8',h:`<p class="wq">처음엔 한 주에</p><h1 class="wn">${base}잔</h1>${cupGrid(Math.round(base),Math.max(0,Math.round(base-nx)))}${less?`<p class="wnote">흐린 잔 ${less}잔이 이번 주에 덜어 낼 몫이에요</p>`:''}`},
    {c:'#d9834a',h:tot?`<p class="wq">지난주에는</p><h1 class="wn">${tot}잔</h1>${cupGrid(tot,0)}<p class="wnote">${dry?`안 마신 날 ${dry}일 · `:''}기록한 날 ${logged}일</p>`:`<p class="wq">지난주에는</p><h1 class="wn">한 잔도<br>안 마셨어요</h1><div class="wbig">${CHECK}</div><p class="wnote">기록한 날 ${logged}일</p>`},
-   {c:'#5f8a46',h:`<p class="wq">한 주 한 주</p><h1 class="wt">이만큼 왔어요</h1>${storyBars(w)}<p class="wsay">${ok?`목표 ${g}잔 안에서 마쳤어요. 이번 주 목표는 ${nx}잔이에요.`:`목표보다 ${tot-g}잔 많았지만, 한 주를 빠짐없이 돌아본 것만으로도 커요. 이번 주 목표는 ${nx}잔이에요.`}</p>`}];
+   {c:'#5f8a46',h:`<p class="wq">한 주 한 주</p><h1 class="wt">이만큼 왔어요</h1>${storyBars(w)}<p class="wsay">${ok?`목표 ${g}잔을 넘기지 않았어요. 이번 주 목표는 ${nx}잔이에요.`:`목표보다 ${tot-g}잔 더 마셨어요. 그래도 이렇게 한 주를 돌아본 게 한 걸음이에요. 이번 주 목표는 ${nx}잔이에요.`}</p>`}];
   if(less)SL.push({c:'#6f5fc8',blocks:1,h:`<div class="wblk"><div style="background:#6f5fc8"><p>이번 주 목표를 지키면<br>시작 전보다</p></div><div style="background:#e5ac3c"><b>${kcal.toLocaleString()}kcal 덜</b><span>걷기 ${walk>=60?`${Math.floor(walk/60)}시간${walk%60?` ${walk%60}분`:''}`:`${walk}분`}만큼이에요</span></div>${S.price?`<div style="background:#d9834a"><b>${money(less*S.price)}</b><span>지갑에 더 남아요</span></div>`:''}<div style="background:#5f8a46"><span>아침이 가볍고, 잠이 깊어지고,<br>속이 편해지는 날이 늘어요</span></div></div>`});
   SL.push({c:'#3d2a8c',chest:1,h:`<div class="wcov"><h1 style="font-size:38px">한 주 밥상</h1><p id="wchT">눌러서 뚜껑을 열어요</p></div><button class="wchest" id="wchest" aria-label="한 주 밥상 열기">${chestSvg(!!S.paid['wk'+w])}</button><p class="wgot" id="wgot"></p>`});
   const el=document.createElement('div');el.className='wst';el.id='wst';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','한 주 돌아보기');document.body.appendChild(el);helloHide();
   let i=0,tm=null;const N=SL.length;
   const close=()=>{clearTimeout(tm);el.remove();
-    const m=ok?{t:`지난주는 목표 ${g}잔 안에서 ${tot}잔으로 마쳤어요. 한 주를 돌아보면 어떤 순간이 제일 마음에 남아요?`}:{t:`지난주는 목표 ${g}잔보다 조금 길어져서 ${tot}잔이었어요. 그래도 이렇게 다시 돌아본 게 커요. 지난주 어떤 날이 제일 버거웠어요?`};
+    const m=ok?{t:`지난주는 목표 ${g}잔을 넘기지 않고 ${tot}잔으로 마쳤어요. 한 주를 돌아보면 어떤 순간이 제일 마음에 남아요?`}:{t:`지난주는 목표가 ${g}잔이었는데 ${tot}잔을 마셨어요. 그래도 이렇게 돌아보러 와 준 게 반가워요. 지난주엔 어떤 날이 제일 버거웠어요?`};
     m.b=[['답하기',()=>{document.querySelector('.nav [data-t=coach]').click();setTimeout(()=>{const x=$('#msgIn');if(x){x.focus()}},120)}]];
     render();if(ciWait){const o=ciWait;ciWait=null;wkHello=m;ciOpen(o==='all'?undefined:o);return}setTimeout(()=>{if(!$('#wst')&&tab==='isle')helloShow(m)},600);cheer()};
   const go=k=>{if(k<0)k=0;if(k>=N){close();return}i=k;clearTimeout(tm);const x=SL[i];el.style.background=x.c;
@@ -1125,14 +1125,14 @@ function drawWorld(){const W=$('#world');W.querySelectorAll('.spr,.cook').forEac
   $('#say').textContent=sayLine()}
 function sayLine(){const t=today(),w=weekIdx(t),left=r1(goalOf(w)-weekTotal(w)),dm=Object.keys(S.items).filter(i=>S.items[i].dmg);
   if(dm.length)return `${ga(ITEMS[dm[0]].name)} 망가졌어요. 가게에서 눌러 고쳐 줄래요?`;
-  const y=addD(t,-1);if(tacOf(y)&&D[y]&&S.intent[y]!=null&&!(S.saidTac===y)){const ok=dayTotal(y)<=S.intent[y];return ok?`어제 술자리 작전 성공! ${S.intent[y]}잔 안에서 끝냈어요. 대단해요.`:'어제 술자리는 작전보다 길어졌죠. 다음엔 어떤 방법이 잘 먹힐지 같이 골라 봐요.'}
+  const y=addD(t,-1);if(tacOf(y)&&D[y]&&S.intent[y]!=null&&!(S.saidTac===y)){const ok=dayTotal(y)<=S.intent[y];return ok?`어제 술자리, 정한 ${S.intent[y]}잔을 넘기지 않았어요. 그 자리에서 지키기 쉽지 않았을 텐데 대단해요.`:'어제 술자리는 정한 것보다 더 마셨네요. 다음 자리에서 써 볼 방법을 같이 골라 봐요.'}
   if(D[t]&&dayTotal(t)===0)return '오늘은 쉬는 날! 따뜻한 밥 한 그릇 지어 둘게요.';
   if(S.intent[t]==null)return '좋은 하루예요. 오늘 계획부터 정해 볼까요?';
   if(!D[t])return '오늘 마신 게 있으면 아래 버튼으로 바로 기록해요.';
   if(D[t]&&S.intent[t]!=null&&dayTotal(t)>S.intent[t])return '오늘 무슨 일 있었어요? 힘들었으면 저한테 털어놔요.';
   if(left<0)return '이번 주는 좀 고단했나 봐요. 남은 날은 가볍게 가요.';
   const h=new Date().getHours();if(h>=17&&h<21&&dayTotal(t)===0){const rs=(S.recipes||[]).length?S.recipes:RECIPES.map(r=>r.n);const r=rs[diff('2026-01-01',t)%rs.length];return `저녁 시간이에요. 오늘은 ${r} 어때요? 배가 든든하면 술 생각이 덜 나요.`}
-  return `이번 주 남은 양은 ${left}잔이에요.`}
+  return left>0?`이번 주 목표까지 ${left}잔 남았어요.`:'이번 주 목표에 딱 닿았어요. 남은 날은 가볍게 가요.'}
 
 function drawToday(){const t=today(),it=S.intent[t],v=dayTotal(t),has=!!D[t],box=$('#todayBox');
   if(it==null&&!has){box.innerHTML=`<div class="tnone"><div><h2>오늘</h2><p class="small">몇 잔까지 마실지 아직 안 정했어요</p></div><button class="btn sea" id="ciGo">정하기</button></div>`;$('#ciGo').onclick=()=>ciOpen(['plan','commit']);return}
@@ -1162,7 +1162,7 @@ function evCount(){const st=evStamps();return{all:st.length,gold:st.filter(x=>x.
 const evHas=i=>!!S.paid['ev'+i];
 function evCheck(){if(!S.onboarded||S.start>=today())return;const c=evCount();EVR.forEach((r,i)=>{if(evHas(i))return;if((r.gold?c.gold:c.all)<r.need)return;S.paid['ev'+i]=1;if(i===1)markFresh('v:cat');CQ.push(()=>{sheet(`<h2 style="text-align:center">송년회 도장 보상</h2><div class="evprize">${i===0?WREATH:i===1?HAT:TREE}</div><p style="text-align:center">${r.t}</p><div class="btns"><button class="btn sea" data-close>좋아요</button></div>`);confetti()})})}
 function evSheet(){const c=evCount(),so=[...c.st.filter(x=>x.kept),...c.st.filter(x=>!x.kept)],slots=Array.from({length:5},(_,i)=>so[i]);
-  sheet(`<h2>${EV.n} 도장판</h2><p class="small">12월 31일까지예요. 술자리를 피하라는 게 아니에요. 가기 전에 홈에서 술자리 작전을 세우면 도장, 정한 만큼만 마시고 기록까지 하면 금도장이에요.</p>
+  sheet(`<h2>${EV.n} 도장판</h2><p class="small">12월 31일까지예요. 술자리가 있는 날, 가기 전에 홈에서 술자리 작전을 세우면 도장을 찍어 드려요. 정한 만큼만 마시고 기록까지 하면 금도장이에요.</p>
    <div class="evgrid">${slots.map((x,i)=>`<div class="evs ${x?x.kept?'gold':'on':''}"><b>${x?x.kept?'금도장':'도장':i+1}</b><span>${x?md(x.k):'빈 칸'}</span></div>`).join('')}</div>
    <ul class="evlist">${EVR.map((r,i)=>`<li class="${evHas(i)?'ok':''}"><span>${r.gold?'금도장':'도장'} ${r.need}개</span>${r.t}${evHas(i)?' · 받음':''}</li>`).join('')}</ul>
    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="evTac">오늘 술자리 작전 세우기</button></div>`);$('#evTac').onclick=tacSheet}
@@ -1229,7 +1229,7 @@ function helloPick(){const t=today(),y=addD(t,-1),h=new Date().getHours(),it=S.i
   if(D[t]&&it!=null&&v>it)return{t:'오늘은 정한 것보다 조금 길어졌네요. 무슨 일 있었어요? 편하게 털어놔요.',b:[['이야기하기',()=>document.querySelector('.nav [data-t=coach]').click()]]};
   if(D[t]&&v>0&&h>=17)return{t:`오늘 ${v}잔 적어 뒀어요. 더 마신 게 있으면 바로 더해 줘요.`,b:[['더하기',()=>openLog(t)]]};
   if(D[t]&&v===0)return{t:'오늘은 쉬는 날이에요. 따뜻한 밥 한 그릇 지어 둘게요.',b:[]};
-  return{t:h<12?`좋은 아침이에요. 오늘은 ${it===0?'쉬는 날로 정했죠':`${it}잔까지로 정했죠`}.\n천천히 가요.`:`오늘은 ${it===0?'쉬는 날이에요':`${it}잔까지예요`}.\n마시게 되면\n몇\u00a0잔\u00a0드셨는지\u00a0넣어주세요.`,b:[]}}
+  return{t:h<12?`좋은 아침이에요. 오늘은 ${it===0?'쉬는 날로 정했죠':`${it}잔까지로 정했죠`}.\n천천히 가요.`:`오늘은 ${it===0?'쉬는 날이에요':`${it}잔까지예요`}.\n마시면\n몇\u00a0잔\u00a0마셨는지\u00a0기록해\u00a0주세요.`,b:[]}}
 let helloT=null;
 function hello(){if(!S.onboarded||!$('#ci').classList.contains('hide')||!$('#veil').classList.contains('hide')||$('#wst'))return;if(tab!=='isle')return;const w=wkHello;wkHello=null;helloShow(w||helloPick())}
 function helloShow(m){const el=$('#cpop');clearTimeout(helloT);
@@ -1269,7 +1269,7 @@ function ciDraw(){const t=today(),y=addD(t,-1),k=CI.st[CI.i],el=$('#ciin'),dots=
      <div class="ycard"${hasP?' style="margin-top:10px"':''}>${hasP?'':'<img class="ycpeek" src="assets/chef.webp" alt="">'}${rows}${CI.ymore?'':'<button class="ycmore" id="ycMore">다른 술 더 보기</button>'}<div class="yctot"><span>합계</span><b>${n}잔</b></div></div>
      <p class="cidir ${dir}">${{less:'계획보다 덜 마셨어요',eq:p===0?'쉬기로 한 대로 안 마셨어요':'계획만큼 마셨어요',more:'계획보다 조금 더 마셨어요',dry:'안 마셨어요',drank:''}[dir]}</p>`}
   if(hasP){const m=CI.plan;
-    ph=`${hasY?'<div class="cisep"></div><p class="ciq sm">오늘은 몇 잔까지 마실까요?</p>':'<p class="ciq">오늘은<br>몇 잔까지 마실까요?</p><p class="cisub">맥주 1캔, 소주 1잔, 와인 1잔 모두 1잔</p>'}
+    ph=`${hasY?'<div class="cisep"></div><p class="ciq sm">오늘은 몇 잔까지로 정할까요?</p>':'<p class="ciq">오늘은<br>몇 잔까지로 정할까요?</p><p class="cisub">맥주 1캔, 소주 1잔, 와인 1잔 모두 1잔</p>'}
      <div class="cinum${hasY?' sm':''}" id="ciP"><button data-d="-1" aria-label="한 잔 줄이기">−</button><output>${m}</output><button data-d="1" aria-label="한 잔 늘리기">+</button></div>
      <div class="cichips">${[0,1,2,3].map(x=>`<button data-v="${x}" class="${x===m?'on':''}">${x===0?'안 마실래요':x+'잔'}</button>`).join('')}</div>
      <button class="ciskip2" id="ciTac">오늘 술자리가 있어요 · 작전 세우기</button>
@@ -1300,7 +1300,7 @@ const SPIN=[{t:'+3',c:3,w:24},{t:'+5',c:5,w:20},{t:'+8',c:8,w:12},{t:'+3',c:3,w:
 const SPC=['#bfe5b4','#cdbdf6','#ffd98c','#f8bca2'];
 function spinDraw(prev){const t=today(),el=$('#ciin');$('#ci').classList.add('night');
   const N=SPIN.length,grad=SPIN.map((x,i)=>`${SPC[i%4]} ${i*360/N}deg ${(i+1)*360/N}deg`).join(',');
-  el.innerHTML=`<div class="citop"><span></span></div><p class="ciq">어젯밤 확인 고마워요</p><p class="cisub">돌림판을 한 번 돌려요</p>
+  el.innerHTML=`<div class="citop"><span></span></div><p class="ciq">어젯밤 기록 끝!</p><p class="cisub">아침 선물로 돌림판을 한 번 돌릴 수 있어요</p>
    <div class="wheelw"><i class="wpin" aria-hidden="true"></i><div class="wheel" id="wheel" style="background:conic-gradient(${grad})">${SPIN.map((x,i)=>`<span style="transform:rotate(${(i+.5)*360/N}deg)"><b>${x.t}</b></span>`).join('')}</div><img class="whub" src="assets/chef-happy.webp" alt=""></div>
    <p class="cisub" id="spinRes" style="min-height:24px"></p>
    <button class="btn cibtn spinb" id="spinGo">돌리기</button>`;
@@ -1309,7 +1309,7 @@ function spinDraw(prev){const t=today(),el=$('#ciin');$('#ci').classList.add('ni
     const deg=360*6+(360-(pick.i+.5)*360/N)+(Math.random()*20-10);
     S.paid[t+'spin']=1;if(pick.x.f){S.frz=(S.frz||0)+1}else addCoins(pick.x.c,true);saveState();
     $('#spinGo').disabled=true;buzz(15);const w=$('#wheel');w.style.transform=`rotate(${deg}deg)`;
-    setTimeout(()=>{buzz([40,60,90]);$('#spinRes').innerHTML=pick.x.f?'<b>기록 지키기권 1장!</b> 기록을 하루 비워도 연속이 이어져요.':`<b>${pick.x.c}코인</b>을 받았어요!`;
+    setTimeout(()=>{buzz([40,60,90]);$('#spinRes').innerHTML=pick.x.f?'<b>기록 지키기권 1장!</b> 기록을 하루 비워도 연속 기록이 끊기지 않아요.':`<b>${pick.x.c}코인</b>을 받았어요!`;
       const b=$('#spinGo');b.disabled=false;b.textContent='가게로 가기';b.onclick=()=>{$('#ci').classList.remove('night');ciClose();pop((prev||0)+(pick.x.c||0))};if(pick.x.c>=10||pick.x.f)confetti()},4300)}}
 $('#ci').addEventListener('click',e=>{if(e.target.closest('#ciX'))ciClose(true)});
 
@@ -1317,7 +1317,7 @@ $('#ci').addEventListener('click',e=>{if(e.target.closest('#ciX'))ciClose(true)}
 const AMS=[['good','개운해요'],['so','그럭저럭'],['bad','찌뿌둥해요']],AMN={good:'개운',so:'그럭저럭',bad:'찌뿌둥'};
 function amDue(){const t=today();return S.onboarded&&t>S.start&&!(S.am||{})[t]&&new Date().getHours()<14}
 function amPick(v){const t=today(),y=addD(t,-1),dry=D[y]&&dayTotal(y)===0,drank=D[y]&&dayTotal(y)>0;S.am=S.am||{};S.am[t]=v;award(t+'am',2);saveState();
-  const L={good:dry?'안 마신 다음 날 아침은 역시 개운하죠. 이 느낌 기억해 둬요.':'개운하다니 다행이에요. 오늘도 가볍게 시작해요.',so:'그럭저럭인 아침도 있죠. 따뜻한 물 한 잔으로 천천히 깨워 봐요.',bad:drank?'속이 좀 무겁군요. 어젯밤이 길었나 봐요. 점심은 따뜻한 국물로 챙겨요.':'몸이 무거운 아침이네요. 오늘은 무리하지 말고 천천히 가요.'}[v];
+  const L={good:dry?'안 마신 다음 날 아침은 역시 개운하죠. 이 느낌 기억해 둬요.':'개운하다니 다행이에요. 오늘도 가볍게 시작해요.',so:'그럭저럭인 아침도 있죠. 따뜻한 물 한 잔으로 천천히 깨워 봐요.',bad:drank?'속이 좀 무거운 아침이네요. 점심은 따뜻한 국물로 챙겨요.':'몸이 무거운 아침이네요. 오늘은 무리하지 말고 천천히 가요.'}[v];
   render();$('#say').textContent=L}
 function amStats(){const g={dry:{n:0,good:0},drank:{n:0,good:0}};Object.keys(S.am||{}).forEach(k=>{const y=addD(k,-1);if(!D[y])return;const G=dayTotal(y)===0?g.dry:g.drank;G.n++;if(S.am[k]==='good')G.good++});return g}
 function amCtx(){const g=amStats(),t=today();return `오늘 아침 ${AMN[(S.am||{})[t]]||'안 누름'}, 안 마신 다음 날 개운 ${g.dry.good}/${g.dry.n}번, 마신 다음 날 개운 ${g.drank.good}/${g.drank.n}번`}
@@ -1327,17 +1327,17 @@ function drawAm(){const g=amStats(),el=$('#amBox'),need=Math.max(0,2-g.dry.n)+Ma
   const GG=amGroups(),any=GG.some(x=>x.n);
   const tbl=any?`<p style="margin:0 0 6px">전날 마신 양에 따라 다음 날 아침 몸은 이랬어요.</p>${GG.map(x=>x.n?`<div class="amg"><span>${x.lb}<small>${x.n}번</small></span><div class="amst"><i class="good" style="width:${x.good/x.n*100}%"></i><i class="so" style="width:${x.so/x.n*100}%"></i><i class="bad" style="width:${x.bad/x.n*100}%"></i></div></div>`:`<div class="amg empty"><span>${x.lb}<small>아직 없음</small></span><div class="amst"></div></div>`).join('')}<div class="amkey"><span><i class="good"></i>개운</span><span><i class="so"></i>그럭저럭</span><span><i class="bad"></i>찌뿌둥</span></div>`:'';
   if(any){el.innerHTML=tbl;return}
-  if(need){el.innerHTML=`<p class="small">아침에 홈에서 몸 상태를 한 번씩 눌러 주세요. ${Object.keys(S.am||{}).length?`안 마신 다음 날과 마신 다음 날이 각각 두 번 이상 모이면 둘을 견줘 보여 드려요. 앞으로 ${need}번 더요.`:'모이면 안 마신 다음 날과 마신 다음 날 아침을 견줘 보여 드려요.'}</p>`;return}
-  const row=(lb,G,c)=>{const p=Math.round(G.good/G.n*100);return `<div class="amrow"><span>${lb}</span><div class="meter"><i style="width:${p}%;background:${c}"></i></div><b>${p}%</b></div><p class="small" style="margin:-2px 0 8px">${G.n}번 중 ${G.good}번 개운</p>`};
+  if(need){el.innerHTML=`<p class="small">아침에 홈에서 몸 상태를 한 번씩 눌러 주세요. ${Object.keys(S.am||{}).length?`안 마신 다음 날과 마신 다음 날 아침이 두 번씩 모이면 둘을 비교해 보여 드려요. ${need}번 더 남았어요.`:'모이면 안 마신 다음 날과 마신 다음 날 아침을 견줘 보여 드려요.'}</p>`;return}
+  const row=(lb,G,c)=>{const p=Math.round(G.good/G.n*100);return `<div class="amrow"><span>${lb}</span><div class="meter"><i style="width:${p}%;background:${c}"></i></div><b>${p}%</b></div><p class="small" style="margin:-2px 0 8px">${G.n}번 중 ${G.good}번 개운했어요</p>`};
   el.innerHTML=`<p style="margin:0 0 8px">아침에 개운했던 비율이에요.</p>${row('안 마신 다음 날',g.dry,'var(--sea)')}${row('마신 다음 날',g.drank,'var(--coral)')}`}
 
 /* ---------- 술자리 작전: 미리 정한 한도와 방법(실행 의도) ---------- */
 const TACS=['첫 잔은 30분 넘게 천천히','한 잔 마시면 물 한 잔','밥 먼저 든든히 먹고 가기','1차만 하고 일어나기','끝나는 시간 정해 두기','잔을 다 비우지 않기','「요즘 몸 관리 중이에요」 한마디'];
 function tacSheet(){const t=today();let n=S.intent[t]??2;const sel=new Set((S.tac||{})[t]||[]);
-  const draw=()=>{sheet(`<h2>술자리 작전</h2><p class="small">가기 전에 정해 두면 그 자리에서 훨씬 덜 흔들려요. 몇 잔까지, 어떻게 할지 골라요.</p>
+  const draw=()=>{sheet(`<h2>술자리 작전</h2><p class="small">가기 전에 정해 두면 그 자리에서 마음이 훨씬 덜 흔들려요. 몇 잔까지 마실지, 어떤 방법을 쓸지 골라요.</p>
    <div class="q"><p>오늘은 몇 잔까지?</p><div class="step" style="margin:6px auto 0;max-width:220px" id="tn"><button data-d="-1" aria-label="줄이기">−</button><output>${n}</output><button data-d="1" aria-label="늘리기">+</button></div></div>
    <div class="q"><p>쓸 방법 <span class="small">(1~3개)</span></p><div class="tacs" id="tl">${TACS.map((x,i)=>`<button data-i="${i}" class="${sel.has(x)?'on':''}">${x}</button>`).join('')}</div></div>
-   <p class="small hhint">작전 세우기를 꾹 누르고 있으면 정해져요.</p><div class="btns"><button class="btn soft" data-close>취소</button><button class="btn sea" id="tOk" ${sel.size?'':'disabled'}>작전 세우기</button></div>`);
+   <p class="small hhint">「작전 세우기」를 꾹 누르고 있으면 저장돼요.</p><div class="btns"><button class="btn soft" data-close>취소</button><button class="btn sea" id="tOk" ${sel.size?'':'disabled'}>작전 세우기</button></div>`);
    $('#tn').onclick=e=>{const d=+(e.target.dataset.d||0);if(d){n=Math.max(0,Math.min(20,n+d));draw()}};
    $('#tl').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=TACS[+b.dataset.i];if(sel.has(x))sel.delete(x);else if(sel.size<3)sel.add(x);else toast('3개까지만 골라요');draw()};
    holdify($('#tOk'),()=>{S.tac=S.tac||{};S.tac[t]=[...sel];for(const k in S.tac)if(k<addD(t,-14))delete S.tac[k];S.intent[t]=n;const c=0;saveState();close();toast(`오늘 작전: ${n}잔까지${c?' · +3코인':''}`);render()})};
@@ -1391,7 +1391,7 @@ $('#lvlBtn').onclick=levelSheet;$('#mapBtn').onclick=mapSheet;
 $('#bankBtn').onclick=bankSheet;
 $('#wkMini').onclick=()=>$('#wkBtn').onclick();
 $('#wkBtn').onclick=()=>{const w=weekIdx(today()),P=plan(S.baseline,S.target,S.rate),rate=(RATES.find(r=>r[0]===S.rate)||[0,''])[1];
-  sheet(`<h2>주별 목표</h2><p class="small">시작 전 주 ${S.baseline}잔 → 최종 주 ${S.target}잔, 속도 「${rate}」로 매주 자동으로 정해져요.</p>
+  sheet(`<h2>주별 목표</h2><p class="small">시작할 때 일주일에 ${S.baseline}잔에서 최종 목표 ${S.target}잔까지, 「${rate}」 속도로 주마다 목표가 정해져요.</p>
    <ul class="lvlist">${P.map((g,i)=>`<li class="${i===w?'on':i<w?'':'lock'}"><b>${i+1}</b><span>${i+1}주차${i===w?' · 이번 주':''}</span><span class="small" style="flex:none">${g}잔${i<w?` · 실제 ${weekTotal(i)}잔`:''}</span></li>`).join('')}<li class="${w>=P.length?'on':'lock'}"><b>…</b><span>그 뒤로 계속</span><span class="small" style="flex:none">${S.target}잔</span></li></ul>
    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="goSet">목표 바꾸기</button></div>`);
   $('#goSet').onclick=()=>{close();document.querySelector('.nav [data-t=set]').click();setTimeout(()=>$('#goalPanel').scrollIntoView({block:'start',behavior:'smooth'}),80)}};$('#cheerBtn').onclick=cheerSheet;
@@ -1401,8 +1401,8 @@ function qClick(e){if(e.target.closest('#chestBtn')){openChest();return}if(e.tar
   if(id==='plan')morePlan();else if(id==='log')openLog(t);else if(id==='urge')$('#sosBtn').click();else if(id==='coach')document.querySelector('.nav [data-t=coach]').click();else if(id==='stats')document.querySelector('.nav [data-t=stats]').click();else if(id==='cook')cookSheet();else if(id==='visit'){const ks=Object.keys(ITEMS);openItem(ks[Math.floor(Math.random()*ks.length)])}}
 $('#sayBtn').onclick=()=>document.querySelector('.nav [data-t=coach]').click();
 $('#coinBtn').onclick=()=>sheet(`<img class="hero" src="assets/chef-happy.webp" alt=""><h2>코인 모으고 쓰기</h2>
-  <p><b>모으기</b> · 기록 +2 · 아침 확인(어젯밤 +2, 몸 상태 +2, 돌림판) · 술 생각 넘기기 +3 · 한 주 돌아보기 상자</p><p><b>덜 마시면 더</b> · 안 마신 날 +3 · 계획 지키기 +5 · 계획보다 덜 마시기 +10 · 주간 목표 지키기 +20</p><p class="small">많이 마신 날도 솔직하게 적으면 기록 코인은 그대로 받아요. 덜 마신 날엔 더 드려요.</p><p><b>가게 레벨</b> · 모은 코인이 쌓일수록 가게 레벨이 올라요. 설비를 키우는 데 쓴 코인은 레벨 점수에 한 번 더 더해져서 레벨이 더 빨리 올라요.</p>
-  <p><b>쓰기</b> · 설비 키우기(레벨×12코인), 마당 장식 놓기(60~200코인), 망가진 설비 고치기(5코인). 기록을 이틀 넘게 비우면 설비 하나가 망가져요.</p>
+  <p><b>코인 모으기</b><br>기록하면 2코인, 아침에 어젯밤을 확인하면 2코인, 몸 상태를 누르면 2코인을 받고 돌림판도 돌려요. 술 생각을 넘기면 3코인, 한 주를 돌아보면 상자를 열어요.</p><p><b>덜 마시면 더</b><br>안 마신 날 3코인, 계획을 지키면 5코인, 계획보다 덜 마시면 10코인, 주간 목표를 지키면 20코인이에요.</p><p class="small">많이 마신 날도 기록하면 기록 코인은 똑같이 받아요. 덜 마신 날엔 더 드려요.</p><p><b>가게 레벨</b> · 모은 코인이 쌓일수록 가게 레벨이 올라요. 설비를 키우는 데 쓴 코인은 레벨 점수에 한 번 더 더해져서 레벨이 더 빨리 올라요.</p>
+  <p><b>코인 쓰기</b><br>설비를 키우면 레벨마다 12코인씩 들어요. 마당 장식은 60~200코인, 망가진 설비를 고치면 5코인이에요. 기록을 이틀 넘게 비우면 설비 하나가 망가져요.</p>
   <div class="btns"><button class="btn sea" data-close>알겠어요</button></div>`);
 let sheetLock=false;
 function sheet(h){tdClose();if($('#cpop'))helloHide();$('#sheet').innerHTML=h;$('#veil').classList.remove('hide');$('#sheet').scrollTop=0}
@@ -1473,7 +1473,7 @@ $('#sosBtn').onclick=()=>{let len=600,left=len,ti=0;const t=today();
 function renderStats(){const t=today(),w=weekIdx(t),st=streaks(),g=weekGram(w);
   const days=diff(S.start,t)+1,logged=Object.keys(D).filter(k=>k>=S.start&&k<=t),act=logged.reduce((a,k)=>a+dayTotal(k),0),saved=bank().std;
   const urges=Object.values(S.urges||{}).reduce((a,b)=>a+b,0);
-  const K=[['기록 연속',logStreak().cur+'일',`안 마신 날 연속 ${st.cur}일`],['이번 주 알코올',Math.round(g)+'g',`${Math.round(g*7)}kcal`],['아낀 술값',money(bank().amt),`${Math.round(saved)}잔 덜 마심 · 대략`],['넘긴 술 생각',urges+'번',`기록한 날 ${logged.length}/${days}일`]];
+  const K=[['기록 연속',logStreak().cur+'일',`안 마신 날 연속 ${st.cur}일`],['이번 주 알코올',Math.round(g)+'g',`${Math.round(g*7)}kcal`],['아낀 술값',money(bank().amt),Math.round(saved)>0?`대략 ${Math.round(saved)}잔 덜 마셨어요`:'덜 마신 만큼 쌓여요'],['넘긴 술 생각',urges+'번',`기록한 날 ${logged.length}/${days}일`]];
   drawAm();
   drawColls();
   drawStories();
@@ -1490,7 +1490,7 @@ function renderStats(){const t=today(),w=weekIdx(t),st=streaks(),g=weekGram(w);
   $('#weeks').innerHTML=rows.map(([go,a],i)=>`<div class="wrow${i===w?' cur':''}"><span>${i+1}주</span><div class="t">${a!=null?`<i class="a${a>go?' o':''}" style="width:calc(${Math.max(2,a/max*100)}% - 8px)"></i>`:''}<i class="g" style="left:calc(${go/max*100}% - 2px)"></i></div><span class="n">${a!=null?a:'–'} / ${go}</span></div>`).join('');
   const tg={};logged.forEach(k=>{const v=dayTotal(k);(D[k].tags||[]).forEach(x=>{tg[x]=tg[x]||{n:0,s:0};tg[x].n++;tg[x].s+=v})});
   const tl=Object.entries(tg).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n).slice(0,6),tm=Math.max(1,...tl.map(x=>x[1].s/x[1].n));
-  $('#trigs').innerHTML=tl.length?tl.map(([x,o])=>`<div class="trig"><span>${esc(x)}</span><div class="t"><i style="width:${o.s/o.n/tm*100}%"></i></div><span class="n">평균 ${r1(o.s/o.n)}잔 · ${o.n}번</span></div>`).join('')+'<p class="small" style="margin-top:6px">상황별 한 번에 마신 평균이에요. 높은 상황 앞에서 계획을 미리 정해 보세요.</p>':(()=>{const lk=logged.filter(k=>dayTotal(k)>0).sort().reverse()[0];return `<p class="small">술을 마신 날 '누구와, 어디서, 왜'를 고르면 어떤 상황에서 많이 마시는지 여기에 모아 보여 드려요.</p><button class="btn soft" id="trigAdd" style="width:100%;margin-top:10px;min-height:46px" data-k="${lk||today()}">${lk?md(lk)+' 기록에 상황 고르기':'오늘 기록하면서 상황 고르기'}</button>`})();
+  $('#trigs').innerHTML=tl.length?tl.map(([x,o])=>`<div class="trig"><span>${esc(x)}</span><div class="t"><i style="width:${o.s/o.n/tm*100}%"></i></div><span class="n">평균 ${r1(o.s/o.n)}잔 · ${o.n}번</span></div>`).join('')+'<p class="small" style="margin-top:6px">상황마다 한 번에 평균 몇 잔 마셨는지예요. 잔이 많은 자리 앞에선 미리 계획을 세워 두면 좋아요.</p>':(()=>{const lk=logged.filter(k=>dayTotal(k)>0).sort().reverse()[0];return `<p class="small">술을 마신 날 '누구와, 어디서, 왜'를 고르면 어떤 상황에서 많이 마시는지 여기에 모아 보여 드려요.</p><button class="btn soft" id="trigAdd" style="width:100%;margin-top:10px;min-height:46px" data-k="${lk||today()}">${lk?md(lk)+' 기록에 상황 고르기':'오늘 기록하면서 상황 고르기'}</button>`})();
   const ta=$('#trigAdd');if(ta)ta.onclick=()=>openLog(ta.dataset.k);
   const lim=LIM(),binges=Array.from({length:7},(_,i)=>addD(weekStart(w),i)).filter(k=>dayGram(k)>=lim.binge).length;
   $('#risk').innerHTML=`<p>이번 주 순수 알코올 <b>${Math.round(g)}g</b> — ${S.sex==='f'?'여성':'남성'} 주간 위험 기준 ${lim.week}g의 <b>${Math.round(g/lim.week*100)}%</b></p><p>폭음 기준(${lim.binge}g 이상)을 넘은 날 <b>${binges}일</b></p>${S.audit?`<p>자가 점검 AUDIT-C <b>${S.audit.score}점</b> — ${auditMsg(S.audit.score)}</p>`:''}`;
@@ -1526,8 +1526,8 @@ $('#cfRate').onclick=e=>{const b=e.target.closest('[data-r]');if(b){cf.rate=b.da
 $('#cfBase').oninput=e=>{cf.baseline=Math.max(1,+e.target.value||1);preview()};
 $('#cfTarget').oninput=e=>{cf.target=Math.max(0,+e.target.value||0);preview()};
 $('#cfPrice').onchange=e=>{S.price=Math.max(0,+e.target.value||0);saveState();render()};
-$('#cfCur').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===S.cur)return;S.cur=b.dataset.c;S.price=S.cur==='$'?3:2000;if(S.goal)S.goal.amt=S.cur==='$'?Math.round(S.goal.amt/1400):Math.round(S.goal.amt*1400/10000)*10000;saveState();toast('화폐를 바꾸고 잔 가격을 기본값으로 돌렸어요');render()};
-holdify($('#cfSave'),()=>{if(cf.target>=cf.baseline){toast('최종 목표는 시작 양보다 작아야 해요');return}Object.assign(S,cf);saveState();toast('목표를 저장했어요');render()});
+$('#cfCur').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===S.cur)return;S.cur=b.dataset.c;S.price=S.cur==='$'?3:2000;if(S.goal)S.goal.amt=S.cur==='$'?Math.round(S.goal.amt/1400):Math.round(S.goal.amt*1400/10000)*10000;saveState();toast('화폐를 바꿨어요. 한 잔 가격도 새 화폐 기준으로 바꿨어요');render()};
+holdify($('#cfSave'),()=>{if(cf.target>=cf.baseline){toast('최종 목표는 시작할 때보다 적게 정해 주세요');return}Object.assign(S,cf);saveState();toast('목표를 저장했어요');render()});
 $('#cfSex').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.sex=b.dataset.s;saveState();render()}};
 $('#cfUnit').onclick=e=>{const b=e.target.closest('[data-u]');if(b){S.unit=+b.dataset.u;saveState();render()}};
 $('#auditAgain').onclick=()=>{ob={step:1,a:[null,null,null],only:true,sex:S.sex};obDraw()};
@@ -1656,7 +1656,7 @@ function fallback(txt){const c=ctx(),left=r1(c.이번주목표-c.이번주마신
   if(/안 마셨|참았|넘겼/.test(txt))return '와, 오늘 저녁 잘 지켜 냈네요! 뭐가 제일 도움이 됐어요?';
   if(/술자리|회식|모임|약속/.test(txt))return '오늘 자리가 있군요. 원하면 가기 전에 홈의 술자리 작전으로 마음속 잔 수를 정해 둘 수 있어요.';
   if(/생각|당겨|마시고 싶/.test(txt))return '술 생각이 올라올 땐 보통 몇십 분이면 가라앉아요. 홈의 술 생각 날 때를 눌러서 10분만 같이 숨 쉬어 봐요.';
-  if(/계획/.test(txt))return `이번 주는 ${left}잔 정도 여유가 있어요. 오늘은 몇 잔쯤이 마음 편할 것 같아요?`;
+  if(/계획/.test(txt))return left>0?`이번 주 목표까지 ${left}잔 남았어요. 오늘은 몇 잔까지로 정해 볼까요?`:'이번 주 목표에 이미 닿았어요. 오늘은 쉬어 가는 날로 정해 보면 어때요?';
   if(/배고|저녁|밥|먹/.test(txt))return '배고프면 술 생각이 더 커지더라고요. 따뜻한 국이나 밥 한 그릇부터 챙겨 드세요.';
   if(/잠|수면/.test(txt))return '자기 전 술은 잠은 빨리 오게 해도 깊이 못 자게 해요. 오늘은 따뜻한 차 한 잔 하고 일찍 누워 봐요.';
   const tr=trend();if(tr.흐름==='줄어드는 중')return '요즘 조금씩 덜 드시는 게 보여요. 꾸준히 와 줘서 고마워요. 오늘 하루는 어땠어요?';
