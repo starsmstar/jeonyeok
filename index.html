@@ -879,6 +879,9 @@ function telId(){let id=null;try{id=localStorage.getItem('isle.tid')}catch(e){}i
 function tel(kind){if(!telOn())return;const t=today();let sent={};try{sent=JSON.parse(localStorage.getItem('isle.tsent')||'{}')}catch(e){}if(sent.d!==t)sent={d:t,k:[]};if(sent.k.includes(kind))return;sent.k.push(kind);try{localStorage.setItem('isle.tsent',JSON.stringify(sent))}catch(e){}
   let L={n:0};try{L=lvl()}catch(e){}
   fetch(TEL.url+'/rest/v1/jy_events',{method:'POST',headers:{apikey:TEL.key,Authorization:'Bearer '+TEL.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({uid:telId(),day:today(),kind,level:L.n,days_used:Object.keys(D).length}),keepalive:true}).catch(()=>{})}
+const FB_URL='https://docs.google.com/forms/d/e/1FAIpQLSdBZH27aQ-VJ3VnLoms7MgMPdNIbWNKQCOqex0kJNqqZrjwpA/viewform';
+/* 기록한 날이 3일 되면 한 번만 의견을 묻는다. 어느 버튼을 누르든 다시 묻지 않는다 */
+function fbAsk(){if(!FB_URL||S.fbAsked||Object.keys(D).length<3||CQ.some(f=>f.fb))return;const f=()=>{S.fbAsked=today();saveState();sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">써 보니 어땠어요?</h2><p style="text-align:center">벌써 사흘이나 기록해 주셨네요.<br>좋았던 점, 불편했던 점을 들려주시면<br>더 좋은 가게로 고쳐 갈게요.</p><p class="small" style="text-align:center">1분이면 끝나요. 이름이나 기록은 보내지 않아요.</p><div class="btns"><button class="btn soft" id="fbLater">다음에요</button><a class="btn sea" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">의견 보내기</a></div>`);$('#fbLater').onclick=()=>close();$('#fbGo').onclick=()=>setTimeout(close,150)};f.fb=1;CQ.push(f)}
 function telAsk(){if(!(TEL.url&&TEL.key)||S.tel!==undefined)return;CQ.push(()=>{sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">작은 부탁 하나</h2><p style="text-align:center">이 앱은 아직 시험 중이에요. 언제 앱을 열었는지, 그날 기록했는지만 이름 없이 보내 주시면 더 좋게 고칠 수 있어요.</p><p class="small" style="text-align:center">마신 양과 대화 내용은 보내지 않아요. 설정에서 언제든 끌 수 있어요.</p><div class="btns"><button class="btn soft" id="telNo">괜찮아요</button><button class="btn sea" id="telYes">보내도 돼요</button></div>`);
   $('#telYes').onclick=()=>{S.tel=true;saveState();close();tel('consent');tel('open')};$('#telNo').onclick=()=>{S.tel=false;saveState();close()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('#cfTel [data-v]');if(!b)return;S.tel=b.dataset.v==='1';saveState();$('#cfTel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(S.tel)tel('open');toast(S.tel?'사용 통계를 보내요. 마신 양은 보내지 않아요':'사용 통계를 보내지 않아요')});
@@ -973,7 +976,7 @@ async function boot(){
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
   booted=true;if(!S.onboarded){onboard();return}
-  const wb=backCheck();process();tel('open');telAsk();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
+  const wb=backCheck();process();tel('open');telAsk();fbAsk();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
 function welcomeBack(n){S.wbSeen=today();const dm=Object.keys(S.items).filter(k=>S.items[k].dmg),fixed=dm[0];if(fixed)S.items[fixed].dmg=false;saveState();
@@ -1365,7 +1368,7 @@ function morePlanOld(){const t=today();let n=S.intent[t]??2;
   $('#mp').onclick=e=>{const d=+(e.target.dataset.d||0);if(d){n=Math.max(0,Math.min(20,n+d));$('#mpN').textContent=n}};
   holdify($('#mpOk'),()=>{close();setIntent(n)});const c=$('#mpClear');if(c)c.onclick=()=>{delete S.intent[t];saveState();close();render()}}
 function ensureDay(k){if(!D[k])D[k]={k,drinks:[],tags:[],at:Date.now()};return D[k]}
-function afterLog(k,first){tel('log');if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
+function afterLog(k,first){tel('log');fbAsk();if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
 function quickAdd(id){const t=today(),first=!D[t],prev=D[t]?clone(D[t]):null,coins=S.coins,earned=S.earned,paid=clone(S.paid),p=PRESETS.find(x=>x.id===id),d=ensureDay(t);
   const ex=d.drinks.find(x=>x.id===id);if(ex)ex.n++;else d.drinks.push({id,name:p.name,ml:p.ml,abv:p.abv,n:1});d.at=Date.now();
   S.fav[id]=(S.fav[id]||0)+1;afterLog(t,first);saveDay(t);saveState();render();
