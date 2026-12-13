@@ -1247,7 +1247,7 @@ function ciOpen(only){if($('#wst')){ciWait=only||'all';return}const t=today(),y=
   const rec=D[y]?dayTotal(y):null,pi=S.intent[y];
   CI={st,i:0,yn:rec??(pi??0),plan:S.intent[t]??Math.max(0,Math.min(pi??2,Math.round(goalOf(weekIdx(t))/7)||1)),gift:null};
   $('#ci').classList.remove('hide');document.body.style.overflow='hidden';ciDraw()}
-function ciClose(skip){$('#ci').classList.add('hide');document.body.style.overflow='';if(skip){S.ciSkip={[today()]:1};saveState()}CI=null;if(wkHello)helloPending=true;render();setTimeout(cheer,300)}
+function ciClose(skip){$('#ci').classList.add('hide');document.body.style.overflow='';if(skip){S.ciSkip={[today()]:1};saveState()}CI=null;if(wkHello)helloPending=true;render();setTimeout(cheer,0)}
 function ciNext(){CI.i++;if(CI.i>=CI.st.length){ciDone();return}ciDraw()}
 function ciBig(n,id){return `<div class="cinum" id="${id}"><button data-d="-1" aria-label="한 잔 줄이기">−</button><output>${n}</output><button data-d="1" aria-label="한 잔 늘리기">+</button></div>`}
 function ciDraw(){const t=today(),y=addD(t,-1),k=CI.st[CI.i],el=$('#ciin'),dots=CI.st.length>1?`<div class="cidots">${CI.st.map((_,j)=>`<i class="${j<=CI.i?'on':''}"></i>`).join('')}</div>`:'';
@@ -1403,7 +1403,7 @@ $('#coinBtn').onclick=()=>sheet(`<img class="hero" src="assets/chef-happy.webp" 
   <div class="btns"><button class="btn sea" data-close>알겠어요</button></div>`);
 let sheetLock=false;
 function sheet(h){tdClose();if($('#cpop'))helloHide();$('#sheet').innerHTML=h;$('#veil').classList.remove('hide');$('#sheet').scrollTop=0}
-function close(){if(sosTimer){clearInterval(sosTimer);sosTimer=null}$('#veil').classList.add('hide');setTimeout(cheer,300)}
+function close(){if(sosTimer){clearInterval(sosTimer);sosTimer=null}$('#veil').classList.add('hide');setTimeout(cheer,0)}
 $('#veil').addEventListener('click',e=>{if(e.target.closest('[data-close]')||(e.target.id==='veil'&&!sheetLock))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheetLock&&!$('#veil').classList.contains('hide'))close()});
 function toast(t,undo){$('#toastT').textContent=t;const b=$('#toastB');b.classList.toggle('hide',!undo);b.onclick=()=>{undo&&undo();$('#toast').classList.add('hide')};
@@ -1563,7 +1563,7 @@ function obDraw(){const s=ob.step;sheetLock=!ob.only;
     else{if(ob.target>=ob.baseline){toast('최종 목표는 지금 양보다 작게 해 주세요');return}
       Object.assign(S,{baseline:ob.baseline,target:ob.target,rate:ob.rate,start:today(),processed:addD(today(),-2),onboarded:true});
       S.chat=[{r:'a',t:'어서 오세요, 저는 요리사 '+jo(NM(),'이에요','예요')+'. 오늘부터 같이 천천히 줄여 봐요. 술 생각이 날 때나 술자리가 있을 때 언제든 말 걸어 주세요.'}];
-      saveState();ob=null;sheetLock=false;close();render();telAsk();setTimeout(()=>ciOpen(['plan','commit']),350)}}}
+      saveState();ob=null;sheetLock=false;close();render();telAsk();ciOpen(['plan','commit'])}}}
 
 /* ---------- AI 코치 ---------- */
 function coachNote(){$('#coachNote').textContent=sample?'Claude로 대답해요 · 의료진은 아니에요':'간단한 답만 하는 중 · 의료진은 아니에요'}
