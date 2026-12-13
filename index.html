@@ -947,6 +947,23 @@ function frSheet(){if(!frCan())return;
   $('#sheet').querySelectorAll('[data-un]').forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 끊겨요';return}await frRpc('jy_unlink',{...frAuth(),p_other:b.dataset.un});await frLoad();frSheet()});
   $('#frQuit').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 닫을까요? 한 번 더 누르면 이웃이 모두 끊겨요';return}
     const ok=await frRpc('jy_shop_del',frAuth());if(ok===null){toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요');return}S.fr=null;FRL=null;saveState();toast('친구 가게를 닫았어요');close()}}
+/* 기록 옮기기(숨은 기능, 12/13): Claude 앱 기록을 잠가서 서버에 잠깐 맡기고, 열쇠는 카톡으로만 보낸다. 서버는 잠긴 글자만 본다.
+   여는 길: 주소 ?mv=1, 또는 설정의 저장 안내 줄을 세 번 누르기 */
+function mvB64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function mvOpen(code){const m=String(code).match(/([A-HJ-NP-Z2-9]{8})\.([A-Za-z0-9_-]{22})/);if(!m)throw 'code';
+  const blob=await frRpc('jy_move_get',{p_id:m[1]});if(!blob)throw 'gone';
+  const raw=mvB64(blob),key=await crypto.subtle.importKey('raw',mvB64(m[2].replace(/-/g,'+').replace(/_/g,'/')+'=='),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));const o=JSON.parse(new TextDecoder().decode(pt));if(!o.S||!o.D)throw 'bad';return {id:m[1],o}}
+function mvSheet(){const home=()=>location.replace(location.pathname);
+  sheet(`<h2>기록 가져오기</h2><p>카톡으로 받은 메시지를 길게 눌러 복사한 뒤<br>아래 칸에 붙여 넣어 주세요.</p><textarea id="mvIn" rows="4" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:1px solid #d9cdb8;box-sizing:border-box"></textarea><p class="small" id="mvMsg" style="min-height:1.4em"></p><div class="btns"><button class="btn soft" id="mvNo">닫기</button><button class="btn" id="mvGo">가져오기</button></div>`);
+  $('#mvNo').onclick=home;
+  $('#mvGo').onclick=async()=>{const msg=$('#mvMsg');msg.textContent='여는 중이에요…';let r;
+    try{r=await mvOpen($('#mvIn').value)}catch(e){msg.textContent=e==='code'?'열쇠가 안 보여요. 메시지 전체를 붙여 넣어 주세요.':e==='gone'?'맡겨 둔 기록을 찾지 못했어요. 이미 가져갔거나 사흘이 지났어요.':'기록을 열지 못했어요. 메시지를 다시 복사해 주세요.';return}
+    const n=Object.keys(r.o.D).length;
+    sheet(`<h2>이 기록으로 바꿀까요?</h2><p>기록 ${n}일과 코인 ${r.o.S.coins||0}개를 가져와요.</p><p>지금 이 기기에 있던 기록은 이걸로 바뀌어요.</p><div class="btns"><button class="btn soft" id="mvNo2">그만두기</button><button class="btn" id="mvYes">바꾸기</button></div>`);
+    $('#mvNo2').onclick=home;
+    $('#mvYes').onclick=async()=>{const old=LS.get('isle.state')||{},ns=r.o.S;if(old.fr)ns.fr=old.fr;LS.set('isle.state',ns);LS.set('isle.days',r.o.D);await frRpc('jy_move_del',{p_id:r.id});home()}}}
+function mvBoot(){if(!/[?&]mv=/.test(location.search))return false;mvSheet();return true}
 function telAsk(){if(!(TEL.url&&TEL.key)||S.tel!==undefined)return;CQ.push(()=>{sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">작은 부탁 하나</h2><p style="text-align:center">이 앱은 아직 시험 중이에요. 언제 앱을 열었는지, 그날 기록했는지만 이름 없이 보내 주시면 더 좋게 고칠 수 있어요.</p><p class="small" style="text-align:center">마신 양과 대화 내용은 보내지 않아요. 설정에서 언제든 끌 수 있어요.</p><div class="btns"><button class="btn soft" id="telNo">괜찮아요</button><button class="btn sea" id="telYes">보내도 돼요</button></div>`);
   $('#telYes').onclick=()=>{S.tel=true;saveState();close();tel('consent');tel('open')};$('#telNo').onclick=()=>{S.tel=false;saveState();close()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('#cfTel [data-v]');if(!b)return;S.tel=b.dataset.v==='1';saveState();$('#cfTel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(S.tel)tel('open');toast(S.tel?'사용 통계를 보내요. 마신 양은 보내지 않아요':'사용 통계를 보내지 않아요')});
@@ -1040,7 +1057,7 @@ async function boot(){
     else if(!(st.metadata&&st.metadata.fromCache)&&ls){saveState();Object.keys(D).forEach(saveDay)}
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
-  booted=true;if(!S.onboarded){onboard();return}
+  {let c=0,t=0;$('#storeNote').onclick=()=>{const n=Date.now();c=n-t<900?c+1:1;t=n;if(c>=3){c=0;mvSheet()}}}booted=true;if(mvBoot())return;if(!S.onboarded){onboard();return}
   const wb=backCheck();process();tel('open');telAsk();fbAsk();frBoot();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
