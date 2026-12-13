@@ -103,6 +103,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 @media (prefers-reduced-motion:reduce){.snow{animation:none}}
 .stlist{display:grid;gap:6px}.strow{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;background:var(--card);border-radius:12px;padding:9px 12px;min-height:48px;gap:0 8px}.strow b{font-size:15px}.strow span{grid-column:1;font-size:12.5px;color:#7a6a58}.strow em{grid-column:2;grid-row:1/3;align-self:center;background:#ffcf3a;color:#5a3500;font:800 10.5px/1 Pretendard,sans-serif;padding:4px 7px;border-radius:99px;font-style:normal}.strow.lock{opacity:.55}
 .qtag{position:absolute;transform:translate(0,-100%);z-index:4;background:#fffbef;color:#7a3b12;font:700 11.5px/1 Pretendard,sans-serif;padding:5px 8px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px #0003;pointer-events:none}
+.fral{margin-top:12px;background:#fff4dc;border-radius:14px;padding:10px 10px 8px}.frhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.frhd b{color:#7a3b12;font-size:16px}.frrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.frshop{flex:0 0 108px;display:flex;flex-direction:column;align-items:center;background:#fffdf7;border-radius:12px;padding:8px 6px;gap:3px;text-align:center;font:inherit}.frshop img{width:72px;height:62px;object-fit:contain}.frshop b{font-size:13px;color:#3d2a1a;line-height:1.25}.frshop small{font-size:11.5px;color:#7a6a58}.frok{font-size:11px;background:#dff2d4;color:#2f6b1f;border-radius:99px;padding:2px 7px}.frch{margin-top:2px;font:inherit;font-size:12px;border:0;border-radius:99px;background:var(--sea);color:#fff;padding:6px 9px;min-height:34px}.frch:disabled{background:#e6dccb;color:#8a7a66}.fradd{border:2px dashed #e0cfb2;background:transparent;justify-content:center;cursor:pointer;color:#7a3b12}.fradd i{font-style:normal;font-size:28px;color:#c79a5a}.frinv{width:100%;min-height:46px;border:2px dashed #e0cfb2;background:#fffdf7;border-radius:12px;font:inherit;font-size:15px;color:#7a3b12}.frmg{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fffdf7;border-radius:99px;padding:5px 10px;min-height:32px;color:#7a3b12}.frcode{font:700 30px/1.2 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;color:#3d2a1a;background:#fff4dc;border-radius:12px;padding:12px;margin:4px 0 10px}.frli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.frli small{color:#7a6a58}
 .townbar{display:flex;flex-direction:column;background:#fff4dc;border-radius:14px;padding:8px 12px;margin:2px 0 6px}.townbar b{font-size:16px;color:#7a3b12}.townbar span{font-size:12.5px;color:#7a6a58}
 .plot .pcust{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);background:#fffbef;color:#7a3b12;font:700 10px/1 Pretendard,sans-serif;padding:3px 6px;border-radius:99px;white-space:nowrap;box-shadow:0 1px 4px #0003;pointer-events:none}
 .dd b.frz{background:#e3eefb;color:#3a6fb8}
@@ -799,10 +800,10 @@ function mapSheet(mi){const L=lvl();if(mi==null||typeof mi==='object')mi=L.n>=M2
    <div class="map"><img src="assets/${MP.img}.webp" alt="${MP.alt}">${PL.slice().sort((a,b)=>a.y-b.y).map(p=>{const c=LOTC[p.id];
      if(owned(p))return `<button class="plot" data-p="${p.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%" aria-label="${p.n}"><img src="assets/${plotImg(p)}.webp" alt="">${p.id==='home'?'':`<span class="pcust">${STORY[p.id][0]} ${TCUST[p.id]}명</span>`}</button>`;
      return `<button class="lot${L.n>=p.from?' sale':''}" data-p="${p.id}" style="left:${c[0]}%;top:${c[1]}%">${L.n>=p.from?'계약하기':'Lv.'+p.from}</button>`}).join('')}</div>
-   <p class="small" style="margin-top:10px">땅은 꾸준히 기록해서 가게 레벨이 오르면 살 수 있어요. 아낀 술값과는 따로 계산해요. 실제 저금은 아낀 만큼 통장에 따로 모아 주세요.</p>
+   ${frStrip()}<p class="small" style="margin-top:10px">땅은 꾸준히 기록해서 가게 레벨이 오르면 살 수 있어요. 아낀 술값과는 따로 계산해요. 실제 저금은 아낀 만큼 통장에 따로 모아 주세요.</p>
    <div class="btns"><button class="btn sea" data-close>닫기</button></div>`);
   $('#sheet').querySelector('.map').onclick=e=>{const b=e.target.closest('[data-p]');if(b)plotSheet(b.dataset.p)};
-  $('#sheet').querySelector('.mtabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)mapSheet(+b.dataset.m)}}
+  $('#sheet').querySelector('.mtabs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)mapSheet(+b.dataset.m)};frWire();if(frOn())frRefresh()}
 function deedLine(p){const d=(S.deeds||{})[p.id];if(!d)return '';const dd=parse(d.d);
   return `${dd.getMonth()+1}월 ${dd.getDate()}일, ${d.st>0?`연속 기록 ${d.st}일째에`:`가게 레벨 ${d.lv}에`} 샀어요.${d.sv>0?` 그때까지 아낀 술값은 ${money(d.sv)} 정도였어요.`:''}`}
 function plotSheet(id){const p=PLOTS.find(x=>x.id===id),L=lvl();
@@ -882,6 +883,61 @@ function tel(kind){if(!telOn())return;const t=today();let sent={};try{sent=JSON.
 const FB_URL='https://docs.google.com/forms/d/e/1FAIpQLSdBZH27aQ-VJ3VnLoms7MgMPdNIbWNKQCOqex0kJNqqZrjwpA/viewform';
 /* 기록한 날이 3일 되면 한 번만 의견을 묻는다. 어느 버튼을 누르든 다시 묻지 않는다 */
 function fbAsk(){if(!FB_URL||S.fbAsked||Object.keys(D).length<3||CQ.some(f=>f.fb))return;const f=()=>{S.fbAsked=today();saveState();sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">써 보니 어땠어요?</h2><p style="text-align:center">벌써 사흘이나 기록해 주셨네요.<br>좋았던 점, 불편했던 점을 들려주시면<br>더 좋은 가게로 고쳐 갈게요.</p><p class="small" style="text-align:center">1분이면 끝나요. 이름이나 기록은 보내지 않아요.</p><div class="btns"><button class="btn soft" id="fbLater">다음에요</button><a class="btn sea" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">의견 보내기</a></div>`);$('#fbLater').onclick=()=>close();$('#fbGo').onclick=()=>setTimeout(close,150)};f.fb=1;CQ.push(f)}
+/* 친구 가게 (웹판만, 12/13): 친구에게는 별명·가게 레벨·오늘 기록했는지만 보인다. 몇 잔·마셨는지는 보내지 않는다 */
+const FRC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',FRRE=/^[A-HJ-NP-Z2-9]{6}$/;
+let FRL=null;
+const frCan=()=>!!(TEL.url&&TEL.key),frOn=()=>frCan()&&!!(S.fr&&S.fr.code);
+const frAuth=()=>({p_code:S.fr.code,p_secret:S.fr.secret});
+const frRand=(n,abc)=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>abc?abc[x%abc.length]:x.toString(16).padStart(2,'0')).join('')};
+async function frRpc(fn,body){try{const r=await fetch(TEL.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:TEL.key,Authorization:'Bearer '+TEL.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+const frLastLog=()=>{const t=today();return Object.keys(D).filter(k=>k<=t).sort().pop()||null};
+const frToday=x=>!!x.log_day&&x.log_day===new Date(Date.now()+x.tz*6e4).toISOString().slice(0,10);
+const frSent=c=>{const s=S.fr&&S.fr.sent;return !!(s&&s.d===today()&&s.c.includes(c))};
+function frSave(){return frOn()?frRpc('jy_shop_save',{...frAuth(),p_nick:S.fr.nick,p_lv:lvl().n,p_day:frLastLog(),p_tz:-new Date().getTimezoneOffset()}):Promise.resolve(null)}
+async function frLoad(){if(!frOn())return;let r=await frRpc('jy_friends',frAuth());if(Array.isArray(r)&&!r.length){await frSave();r=await frRpc('jy_friends',frAuth())}if(!Array.isArray(r))return;
+  FRL=r.filter(x=>!x.me);const me=r.find(x=>x.me);if(!me)return;
+  if(S.fr.seen==null||me.cheers<S.fr.seen){S.fr.seen=me.cheers;saveState();return}
+  const got=me.cheers-S.fr.seen;if(got>0){S.fr.seen=me.cheers;const c=Math.min(got,5)*2;addCoins(c);saveState();render();toast(got>1?`친구들이 응원 한 그릇을 ${got}번 보냈어요. ${c}코인을 받았어요`:`친구가 응원 한 그릇을 보냈어요. ${c}코인을 받았어요`)}}
+function frSync(){if(frOn())frSave().then(frLoad)}
+function frBoot(){const q=new URLSearchParams(location.search).get('f');if(q&&FRRE.test(q.toUpperCase())){const c=q.toUpperCase();if(!(S.fr&&S.fr.code===c)){S.frPend=c;saveState()}try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  frSync();if(S.frPend&&frCan()&&!CQ.some(f=>f.fr))frAsk()}
+function frAsk(){const f=()=>{if(!S.frPend)return;sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">친구가 이웃이 되자고 해요</h2><p style="text-align:center">친구 밥집이 내 동네 지도에 생기고,<br>내 밥집도 친구 동네에 생겨요.</p><div class="btns"><button class="btn soft" id="frNo">다음에요</button><button class="btn sea" id="frYes">이웃 되기</button></div>`);
+  $('#frNo').onclick=()=>{S.frPend=null;saveState();close()};$('#frYes').onclick=()=>frSheet()};f.fr=1;CQ.push(f)}
+async function frLinkPend(){const c=S.frPend;S.frPend=null;saveState();if(!c||!frOn()||c===S.fr.code)return;const ok=await frRpc('jy_link',{...frAuth(),p_other:c});toast(ok===true?'이웃이 됐어요! 동네 지도에서 친구 밥집을 볼 수 있어요':'친구 코드를 찾지 못했어요. 코드를 다시 확인해 주세요');await frLoad()}
+function frShop(x){const s=frSent(x.code);return `<div class="frshop"><img src="assets/${x.lv>=9?'bld-small':'bld-home'}.webp" alt=""><b>${esc(x.nick)}네 밥집</b><small>가게 레벨 ${x.lv}</small>${frToday(x)?'<span class="frok">오늘 기록했어요</span>':''}<button class="frch" data-c="${x.code}" ${s?'disabled':''}>${s?'응원 보냈어요':'응원 한 그릇'}</button></div>`}
+function frStrip(){if(!frCan())return '';
+  if(!frOn())return `<div class="fral"><div class="frhd"><b>친구 골목</b></div><p class="small" style="margin:0 0 8px">친구를 이웃으로 들이면 여기에 친구 밥집이 생겨요.</p><button class="frinv" data-fr="open">친구 초대하기</button></div>`;
+  const L=FRL||[];return `<div class="fral"><div class="frhd"><b>친구 골목</b><button class="frmg" data-fr="open">친구 관리</button></div>${L.length?'':'<p class="small" style="margin:0 0 8px">아직 이웃이 없어요. 친구에게 초대 링크를 보내 보세요.</p>'}<div class="frrow">${L.map(frShop).join('')}<button class="frshop fradd" data-fr="open"><i>+</i><b>친구 초대</b></button></div></div>`}
+function frWire(){const el=$('#sheet .fral');if(!el)return;el.onclick=async e=>{if(e.target.closest('[data-fr]')){frSheet();return}const b=e.target.closest('.frch');if(!b||b.disabled)return;b.disabled=true;
+  const x=(FRL||[]).find(f=>f.code===b.dataset.c),ok=await frRpc('jy_cheer',{...frAuth(),p_to:b.dataset.c});
+  const s=S.fr.sent&&S.fr.sent.d===today()?S.fr.sent:{d:today(),c:[]};s.c.push(b.dataset.c);S.fr.sent=s;saveState();b.textContent='응원 보냈어요';
+  if(ok===true){buzz&&buzz(30);toast(`${x?x.nick:'친구'}에게 응원 한 그릇을 보냈어요`)}else if(ok===false)toast('오늘은 이미 응원을 보냈어요. 내일 또 보내요');else{b.disabled=false;b.textContent='응원 한 그릇';s.c.pop();saveState();toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요')}}}
+function frRefresh(){frLoad().then(()=>{const el=$('#sheet .fral');if(el){el.outerHTML=frStrip();frWire()}})}
+function frSheet(){if(!frCan())return;
+  if(!frOn()){sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">친구 가게</h2><p>친구를 이웃으로 들이면 서로의 동네 지도에 밥집이 생겨요. 하루 한 번 응원 한 그릇도 보낼 수 있어요.</p>
+    <div class="q"><p><b>친구에게 보이는 것</b></p><p class="small" style="margin:0">내 별명, 가게 레벨, 오늘 기록했는지만 보여요.<br>마셨는지, 몇 잔 마셨는지는 보이지 않아요.</p></div>
+    <div class="q"><p>친구에게 보일 내 별명</p><input id="frNick" maxlength="8" placeholder="예: 민수" autocomplete="off"></div>
+    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="frMake">친구 가게 열기</button></div>`);
+    $('#frMake').onclick=async()=>{const n=cleanName($('#frNick').value);if(!n){toast('별명을 한 글자 이상 적어 주세요');return}const b=$('#frMake');b.disabled=true;b.textContent='여는 중…';
+      S.fr={code:frRand(6,FRC),secret:frRand(16),nick:n,seen:0};const ok=await frSave();
+      if(ok!==true){S.fr=null;b.disabled=false;b.textContent='친구 가게 열기';toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요');return}
+      saveState();if(S.frPend)await frLinkPend();else await frLoad();frSheet()};return}
+  const link=APP_URL+'?f='+S.fr.code,L=FRL||[];
+  sheet(`<h2>친구 가게</h2><p class="small">내 친구 코드</p><div class="frcode">${S.fr.code}</div>
+    <div class="btns"><button class="btn sea" id="frShare" style="flex:1">초대 링크 보내기</button></div>
+    <div class="q" style="margin-top:12px"><p>친구 코드로 이웃 맺기</p><div style="display:flex;gap:8px"><input id="frCode" maxlength="6" placeholder="친구 코드 6자리" autocomplete="off" style="text-transform:uppercase"><button class="btn soft" id="frAddBtn" style="flex:none;min-width:84px">맺기</button></div></div>
+    ${L.length?`<h3 style="margin:14px 0 6px">이웃 ${L.length}명</h3>${L.map(x=>`<div class="frli"><span><b>${esc(x.nick)}네 밥집</b> <small>가게 레벨 ${x.lv}</small></span><button class="frmg" data-un="${x.code}">이웃 끊기</button></div>`).join('')}`:''}
+    <p class="small" style="margin-top:12px">친구에게는 내 별명 「${esc(S.fr.nick)}」, 가게 레벨, 오늘 기록했는지만 보여요.</p>
+    <div class="btns"><button class="btn soft" id="frMap">동네 지도</button><button class="btn sea" data-close>닫기</button></div>
+    <p class="small" style="text-align:center;margin-top:10px"><button class="small" id="frQuit" style="min-height:36px">친구 가게 닫기</button></p>`);
+  $('#frShare').onclick=async()=>{const tx=`「저녁 한 그릇」에서 같이 해요. 링크를 열면 우리 둘이 이웃이 돼요.`;
+    if(navigator.share){try{await navigator.share({title:'저녁 한 그릇',text:tx,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(tx+'\n'+link);toast('초대 링크를 복사했어요. 카톡에 붙여 넣어 보내 주세요')}catch(e){toast('친구 코드 '+S.fr.code+'를 알려 주세요')}};
+  $('#frAddBtn').onclick=async()=>{const c=$('#frCode').value.trim().toUpperCase();if(!FRRE.test(c)){toast('친구 코드 6자리를 확인해 주세요');return}if(c===S.fr.code){toast('내 코드예요. 친구 코드를 넣어 주세요');return}S.frPend=c;await frLinkPend();frSheet()};
+  $('#frMap').onclick=()=>mapSheet();
+  $('#sheet').querySelectorAll('[data-un]').forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 끊겨요';return}await frRpc('jy_unlink',{...frAuth(),p_other:b.dataset.un});await frLoad();frSheet()});
+  $('#frQuit').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 닫을까요? 한 번 더 누르면 이웃이 모두 끊겨요';return}
+    const ok=await frRpc('jy_shop_del',frAuth());if(ok===null){toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요');return}S.fr=null;FRL=null;saveState();toast('친구 가게를 닫았어요');close()}}
 function telAsk(){if(!(TEL.url&&TEL.key)||S.tel!==undefined)return;CQ.push(()=>{sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">작은 부탁 하나</h2><p style="text-align:center">이 앱은 아직 시험 중이에요. 언제 앱을 열었는지, 그날 기록했는지만 이름 없이 보내 주시면 더 좋게 고칠 수 있어요.</p><p class="small" style="text-align:center">마신 양과 대화 내용은 보내지 않아요. 설정에서 언제든 끌 수 있어요.</p><div class="btns"><button class="btn soft" id="telNo">괜찮아요</button><button class="btn sea" id="telYes">보내도 돼요</button></div>`);
   $('#telYes').onclick=()=>{S.tel=true;saveState();close();tel('consent');tel('open')};$('#telNo').onclick=()=>{S.tel=false;saveState();close()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('#cfTel [data-v]');if(!b)return;S.tel=b.dataset.v==='1';saveState();$('#cfTel').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(S.tel)tel('open');toast(S.tel?'사용 통계를 보내요. 마신 양은 보내지 않아요':'사용 통계를 보내지 않아요')});
@@ -976,7 +1032,7 @@ async function boot(){
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
   booted=true;if(!S.onboarded){onboard();return}
-  const wb=backCheck();process();tel('open');telAsk();fbAsk();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
+  const wb=backCheck();process();tel('open');telAsk();fbAsk();frBoot();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
 function welcomeBack(n){S.wbSeen=today();const dm=Object.keys(S.items).filter(k=>S.items[k].dmg),fixed=dm[0];if(fixed)S.items[fixed].dmg=false;saveState();
@@ -1368,7 +1424,7 @@ function morePlanOld(){const t=today();let n=S.intent[t]??2;
   $('#mp').onclick=e=>{const d=+(e.target.dataset.d||0);if(d){n=Math.max(0,Math.min(20,n+d));$('#mpN').textContent=n}};
   holdify($('#mpOk'),()=>{close();setIntent(n)});const c=$('#mpClear');if(c)c.onclick=()=>{delete S.intent[t];saveState();close();render()}}
 function ensureDay(k){if(!D[k])D[k]={k,drinks:[],tags:[],at:Date.now()};return D[k]}
-function afterLog(k,first){tel('log');fbAsk();if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
+function afterLog(k,first){tel('log');fbAsk();frSync();if(first)award(k+'log',2);frzCheck();if(k<today()){if(dayTotal(k)===0)award(k+'dry',3);if(S.intent[k]!=null&&dayTotal(k)<=S.intent[k])award(k+'int',5)}}
 function quickAdd(id){const t=today(),first=!D[t],prev=D[t]?clone(D[t]):null,coins=S.coins,earned=S.earned,paid=clone(S.paid),p=PRESETS.find(x=>x.id===id),d=ensureDay(t);
   const ex=d.drinks.find(x=>x.id===id);if(ex)ex.n++;else d.drinks.push({id,name:p.name,ml:p.ml,abv:p.abv,n:1});d.at=Date.now();
   S.fav[id]=(S.fav[id]||0)+1;afterLog(t,first);saveDay(t);saveState();render();
