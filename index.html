@@ -1123,7 +1123,7 @@ function drawHome(w,ws,g,done){const t=today(),left=g-done,gy=goodNight()?addD(t
   else{go.innerHTML=`오늘 마신 술 넣기<small>${it==null?`오늘 ${v}잔`:it===0?'오늘은 쉬는 날':`오늘 ${v} / ${it}잔`}</small>`;go.onclick=tdOpen}}
 function drawHwx(w){const st=streaks(),P=plan(S.baseline,S.target,S.rate),n=Math.max(6,Math.min(w+3,P.length+1)),from=Math.max(0,w-2);
   const rows=[];let max=1;for(let i=from;i<from+n;i++){const gg=goalOf(i),tt=i<=w?weekTotal(i):null;rows.push([i,gg,tt]);max=Math.max(max,gg,tt||0)}
-  $('#hwx').innerHTML=`<div class="hst"><div><i>🔥</i><span>안 마신 날 연속<b>${st.cur}일</b></span></div><div><i>🚩</i><span>가장 길게<b>${st.long}일</b></span></div></div>
+  $('#hwx').innerHTML=`<div class="hst"><div><i>🔥</i><span>안 마신 날 연속<b>${st.cur}일</b></span></div><div><i>🚩</i><span>최장 연속 기록<b>${st.long}일</b></span></div></div>
    <h3>주별 흐름</h3><div class="hbars">${rows.map(([i,gg,tt])=>`<div><div class="hb"><i class="g" style="height:${gg/max*100}%"><em>${gg}</em></i>${tt!=null?`<i class="t${tt>gg?' over':''}" style="height:${Math.max(2,tt/max*100)}%"><em>${tt}</em></i>`:''}</div><span>${i+1}주</span></div>`).join('')}</div>
    <p class="hleg"><i class="g"></i>목표 <i class="t"></i>마신 양</p>`}
 
@@ -1550,7 +1550,7 @@ function drawCmp(){const el=$('#cmpBox');if(!el)return;const t=today(),sx=S.sex=
     const say=n===0?`최근 7일간 한 잔도 안 마셨어요.<br>한국 성인 ${sx}100명 중 약 ${mo}명은<br>한 달에 한 번 이상 마셔요.`:m>=50?`한국 성인 ${sx}100명 중<br>약 ${m}명이 나보다 많이 마셔요.`:`한국 성인 ${sx}100명 중<br>약 ${m}명이 나보다 많이 마셔요.<br>덜 마실수록 이 숫자는 커져요.`;
     A=`<div class="cmpbig"><b>${n}잔</b><span>최근 7일간</span></div><div class="cmpbar"><i style="left:${100-(n===0?mo:m)}%"></i></div><div class="cmpends"><span>덜 마심</span><span>많이 마심</span></div><p style="margin:6px 0 0">${say}</p><p class="small" style="margin:4px 0 0">2023년 국민건강영양조사 음주 통계로 어림했어요.</p>`}
   const st=streaks(),w=weekIdx(t)-1,full=x=>Array.from({length:7},(_,i)=>addD(weekStart(x),i)).filter(k=>D[k]).length;
-  const B=[];B.push(st.cur>0?`안 마신 날이 ${st.cur}일째 이어지고 있어요.<br>가장 길게는 ${st.long}일이었어요.`:st.long>0?`가장 길게는 ${st.long}일 연속 안 마셨어요.`:'안 마신 날이 생기면 여기에 연속 기록이 쌓여요.');
+  const B=[];B.push(st.cur>0?`안 마신 날이 ${st.cur}일째 이어지고 있어요.<br>가장 오래 이어진 기록은 ${st.long}일이에요.`:st.long>0?`가장 오래 이어진 기록은 ${st.long}일이에요.`:'안 마신 날이 생기면 여기에 연속 기록이 쌓여요.');
   if(w>=0&&full(w)>=4&&S.baseline>0){const p=Math.round((S.baseline-weekTotal(w))/S.baseline*100);B.push(p>0?`지난주는 시작할 때보다 ${p}% 덜 마셨어요.`:'지난주는 시작할 때와 비슷했어요.<br>한 잔씩 줄이면 여기에 숫자가 나와요.')}
   const fw=[];for(let i=0;i<=w;i++)if(full(i)>=5)fw.push([i,weekTotal(i)]);if(fw.length>=2){const b=fw.reduce((a,x)=>x[1]<a[1]?x:a);B.push(`${b[0]+1}주차에 ${b[1]}잔으로 가장 적게 마셨어요.`)}
   const C=[];const ps=demoTop(st.cur,DEMO_ST);if(ps)C.push(`${st.cur}일 연속 안 마신 기록은<br>앱 사용자 중 상위 ${ps}%예요.`);
