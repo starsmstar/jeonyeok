@@ -478,6 +478,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
 <style>
 #tab-stats{padding:14px 12px 0}
 #tab-stats>h1{font-size:26px;margin:4px 4px 12px}
+.cmp{word-break:keep-all}.cmp h2{margin-bottom:4px}.cmph{font-size:15px;margin:14px 0 6px;color:#7a3b12;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cmptag{font-size:11px;font-weight:600;background:#efe6d6;color:#7a6a58;border-radius:99px;padding:2px 8px}.cmpbig{display:flex;align-items:baseline;gap:8px}.cmpbig b{font-size:28px;color:var(--ink)}.cmpbig span{font-size:13px;color:#7a6a58}.cmpbar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#9fd29a,#f3d27a,#f0a07a);margin:8px 0 2px}.cmpbar i{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--sea);box-shadow:0 1px 3px rgba(0,0,0,.2)}.cmpends{display:flex;justify-content:space-between;font-size:11.5px;color:#7a6a58}.cmpli{margin:4px 0;padding:8px 10px;background:#fffdf7;border-radius:10px;font-size:14.5px}.cmpli.top{background:#e9f5e3;color:#2f5e22}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .k{background:var(--card);border-radius:18px;padding:12px 14px}
 .k span{font-size:13px;color:var(--mute)}.k b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px;line-height:1.2}
@@ -507,6 +508,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
   <button class="wkline" id="wkBtn" aria-label="주별 목표 보기"><span><b id="weekTitle"></b> <b id="wDone">0</b> / <b id="wGoal">0</b>잔 <em class="wkedit">목표 ›</em></span><span id="wLeft"></span></button>
   <div class="meter"><i id="wBar" style="width:0"></i></div></div>
   <div class="kpis" id="kpis"></div>
+  <div class="panel cmp" id="cmpBox"></div>
   <button class="bank hide" id="bankBtn"></button>
   <div class="panel"><h2>마신 양과 다음 날 아침</h2><div id="amBox"></div></div>
   <button class="cheerBtn" id="cheerBtn"><span><b>응원 부탁하기</b><br><span class="small">잘한 것만 골라 친구에게 카톡으로 보내요. 마신 양은 안 보여요.</span></span><i aria-hidden="true">›</i></button>
@@ -1533,11 +1535,34 @@ $('#sosBtn').onclick=()=>{let len=600,left=len,ti=0;const t=today();
   $('#sosStop').onclick=()=>fin(false);$('#sosDone').onclick=()=>fin(true)};
 
 /* ---------- 통계 ---------- */
+/* 나는 어디쯤? (12/13): ① 한국 성인과 견주기 ② 나와 견주기 ③ 앱 사용자 순위(사용자가 적어 예시 숫자, 위쪽 구간일 때만)
+   ① 한 주 잔 수 분포는 국민건강영양조사 2023 으로 어림: 월간음주율 남 68.0%·여 50.1%(그 밖은 한 주 0잔으로 봄),
+   고위험음주율 남 19.9%(주 14잔 이상)·여 7.7%(주 10잔 이상), 지속적 위험음주 남 약 10%(주 20잔 이상)·여 약 3%(주 12잔 이상). 사이는 직선으로 이음 */
+const KR_W={m:[[0,.32],[2,.50],[7,.68],[13,.80],[19,.90],[35,.97],[56,.995]],f:[[0,.499],[2,.68],[5,.84],[9,.923],[11,.97],[25,.995]]};
+function krCdf(x,s){const T=KR_W[s];if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const[a,fa]=T[i-1],[b,fb]=T[i];return fa+(fb-fa)*(x-a)/(b-a)}return T[T.length-1][1]}
+function krMore(x){const s=S.sex==='f'?'f':S.sex==='m'?'m':null;const F=s?krCdf(x,s):(krCdf(x,'m')+krCdf(x,'f'))/2;return Math.max(0,Math.min(99,Math.round((1-F)*100)))}
+const DEMO_ST=[[14,5],[7,12],[5,18],[3,30]],DEMO_RD=[[60,5],[40,12],[25,20],[10,30]];
+const demoTop=(v,T)=>{for(const[a,p]of T)if(v>=a)return p;return 0};
+function drawCmp(){const el=$('#cmpBox');if(!el)return;const t=today(),sx=S.sex==='f'?'여성 ':S.sex==='m'?'남성 ':'';
+  const ks=Array.from({length:7},(_,i)=>addD(t,-i)).filter(k=>k>=S.start),lg=ks.filter(k=>D[k]),n=r1(lg.reduce((a,k)=>a+dayTotal(k),0));
+  let A;if(lg.length<5)A=`<p class="small" style="margin:0">최근 7일 중 5일 이상 기록하면<br>한국 성인과 비교할 수 있어요.<br>지금은 ${lg.length}일 기록했어요.</p>`;
+  else{const m=krMore(n),mo=S.sex==='f'?50:S.sex==='m'?68:59;
+    const say=n===0?`최근 7일간 한 잔도 안 마셨어요.<br>한국 성인 ${sx}100명 중 약 ${mo}명은<br>한 달에 한 번 이상 마셔요.`:m>=50?`한국 성인 ${sx}100명 중<br>약 ${m}명이 나보다 많이 마셔요.`:`한국 성인 ${sx}100명 중<br>약 ${m}명이 나보다 많이 마셔요.<br>덜 마실수록 이 숫자는 커져요.`;
+    A=`<div class="cmpbig"><b>${n}잔</b><span>최근 7일간</span></div><div class="cmpbar"><i style="left:${100-(n===0?mo:m)}%"></i></div><div class="cmpends"><span>덜 마심</span><span>많이 마심</span></div><p style="margin:6px 0 0">${say}</p><p class="small" style="margin:4px 0 0">2023년 국민건강영양조사 음주 통계로 어림했어요.</p>`}
+  const st=streaks(),w=weekIdx(t)-1,full=x=>Array.from({length:7},(_,i)=>addD(weekStart(x),i)).filter(k=>D[k]).length;
+  const B=[];B.push(st.cur>0?`안 마신 날이 ${st.cur}일째 이어지고 있어요.<br>가장 길게는 ${st.long}일이었어요.`:st.long>0?`가장 길게는 ${st.long}일 연속 안 마셨어요.`:'안 마신 날이 생기면 여기에 연속 기록이 쌓여요.');
+  if(w>=0&&full(w)>=4&&S.baseline>0){const p=Math.round((S.baseline-weekTotal(w))/S.baseline*100);B.push(p>0?`지난주는 시작할 때보다 ${p}% 덜 마셨어요.`:'지난주는 시작할 때와 비슷했어요.<br>한 잔씩 줄이면 여기에 숫자가 나와요.')}
+  const fw=[];for(let i=0;i<=w;i++)if(full(i)>=5)fw.push([i,weekTotal(i)]);if(fw.length>=2){const b=fw.reduce((a,x)=>x[1]<a[1]?x:a);B.push(`${b[0]+1}주차에 ${b[1]}잔으로 가장 적게 마셨어요.`)}
+  const C=[];const ps=demoTop(st.cur,DEMO_ST);if(ps)C.push(`${st.cur}일 연속 안 마신 기록은<br>앱 사용자 중 상위 ${ps}%예요.`);
+  if(w>=0&&full(w)>=4){const g=goalOf(w);if(g>0){const r=Math.round((g-weekTotal(w))/g*100),pr=demoTop(r,DEMO_RD);if(pr)C.push(`지난주 목표보다 ${r}% 덜 마셨어요.<br>앱 사용자 중 상위 ${pr}%예요.`)}}
+  el.innerHTML=`<h2>나는 어디쯤?</h2><h3 class="cmph">한국 성인과 비교</h3>${A}<h3 class="cmph">내 기록 돌아보기</h3>${B.map(x=>`<p class="cmpli">${x}</p>`).join('')}
+   <h3 class="cmph">앱 사용자와 비교 <span class="cmptag">예시 숫자로 미리 보기</span></h3>${C.length?C.map(x=>`<p class="cmpli top">${x}</p>`).join(''):'<p class="cmpli">안 마신 날이 이어지거나<br>목표보다 덜 마시면 순위가 나와요.</p>'}<p class="small" style="margin:4px 0 0">아직 사용자가 적어서 예시 숫자예요.<br>더 모이면 실제 순위로 바뀌어요.</p>`}
 function renderStats(){const t=today(),w=weekIdx(t),st=streaks(),g=weekGram(w);
   const days=diff(S.start,t)+1,logged=Object.keys(D).filter(k=>k>=S.start&&k<=t),act=logged.reduce((a,k)=>a+dayTotal(k),0),saved=bank().std;
   const urges=Object.values(S.urges||{}).reduce((a,b)=>a+b,0);
   const K=[['기록 연속',logStreak().cur+'일',`안 마신 날 연속 ${st.cur}일`],['이번 주 알코올',Math.round(g)+'g',`${Math.round(g*7)}kcal`],['아낀 술값',money(bank().amt),Math.round(saved)>0?`대략 ${Math.round(saved)}잔 덜 마셨어요`:'덜 마신 만큼 쌓여요'],['넘긴 술 생각',urges+'번',`기록한 날 ${logged.length}/${days}일`]];
   drawAm();
+  drawCmp();
   drawColls();
   drawStories();
   const nv=VIS.filter(v=>S.visitors[v.id]).length;$('#dexT').textContent=`단골손님 도감 ${nv}/${VIS.length}`;
