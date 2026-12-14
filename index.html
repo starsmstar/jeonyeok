@@ -231,6 +231,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 @keyframes gdIn{from{transform:scale(.6);opacity:0}}@keyframes gdShine{60%,100%{left:120%}}@keyframes gdStar{50%{transform:scale(1.25) rotate(20deg)}}
 .stage.good .world::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#ffd76a33,#ffd76a00 60%);animation:gdGlow 3s ease-in-out infinite}
 @keyframes gdGlow{50%{opacity:.4}}
+.hd.good .hc{border-radius:50%;box-shadow:0 0 0 2.5px #f2c84b}.hd.good>span:first-child{color:#c98a00}
 .hd.star .hc{border-radius:50%;box-shadow:0 0 0 3px #f2c84b,0 0 14px #f2c84bcc;animation:gdPulse 1.8s ease-in-out infinite}@keyframes gdPulse{50%{transform:scale(1.12)}}.hd.star>span:first-child{color:#c98a00}
 @media (prefers-reduced-motion: reduce){.goodDay,.goodDay::after,.goodDay>i,.stage.good .world::after,.hd.star .hc{animation:none}}
 
@@ -1130,7 +1131,7 @@ function drawHome(w,ws,g,done){const t=today(),left=g-done,gy=goodNight()?addD(t
     else if(v===0){ic=`<span class="hc dry">${CHECK}</span>`;badge='0'}
     else{ic=`<span class="hc">${CUP(1)}</span>`;badge=v}
     const over=has&&v>0&&S.intent[k]!=null&&v>S.intent[k];
-    h+=`<button class="hd${k===t?' now':''}${k===gy?' star':''}" data-k="${k}" ${k>t?'disabled':''} aria-label="${md(k)} ${has?v+'잔':'기록 없음'}"><span>${WD[d.getDay()]}</span>${ic}${badge!==''?`<b class="${over?'over':''}">${badge}</b>`:''}</button>`}
+    h+=`<button class="hd${k===t?' now':''}${k===gy?' star':k<t&&dGood(k)?' good':''}" data-k="${k}" ${k>t?'disabled':''} aria-label="${md(k)} ${has?v+'잔':'기록 없음'}"><span>${WD[d.getDay()]}</span>${ic}${badge!==''?`<b class="${over?'over':''}">${badge}</b>`:''}</button>`}
   $('#hrib').innerHTML=h;
   $('#hwlT').innerHTML=`<span>목표 <b>${g}</b></span><span>마신 <b class="${done>g?'over':''}">${done}</b></span><span>남은 <b>${Math.max(0,left)}</b></span>`;
   if(!$('#hwx').classList.contains('hide'))drawHwx(w);
@@ -1289,6 +1290,8 @@ function ycApply(y,n,quiet,list){const p=S.intent[y],g=ycGift(y,n),first=!D[y],r
    <div class="btns"><button class="btn sea" data-close>좋아요</button></div>`);if(sum)pop(sum);if(big)fanfare()}
 /* 어젯밤 안 마셨거나 계획보다 덜 마신 다음 날: 빵빠레 + 첫 화면 하루 종일 축하 띠 */
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>';
+/* 안 마셨거나 계획보다 덜 마신 날: 이번 주 달력 칸에 금테를 계속 남긴다 */
+function dGood(k){if(!D[k])return false;const n=dayTotal(k),p=S.intent[k];return n===0||(p!=null&&n<p)}
 function goodNight(){const y=addD(today(),-1);if(!D[y])return null;const n=dayTotal(y),p=S.intent[y];if(n===0)return{k:'dry',n,p};if(p!=null&&n<p)return{k:'less',n,p,d:r1(p-n)};return null}
 function fanfare(){try{if(navigator.vibrate)navigator.vibrate([30,40,30,40,90])}catch(e){}
   try{const A=window.AudioContext||window.webkitAudioContext;if(A){const c=new A(),t0=c.currentTime+.05;[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.42,.6]].forEach(([f,s,d])=>[['square',.035],['triangle',.05]].forEach(([ty,v])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v,t0+s+.02);g.gain.exponentialRampToValueAtTime(.0005,t0+s+d);o.connect(g);g.connect(c.destination);o.start(t0+s);o.stop(t0+s+d+.05)}));setTimeout(()=>c.close&&c.close(),1600)}}catch(e){}
@@ -1473,7 +1476,7 @@ $('#lvlBtn').onclick=levelSheet;$('#mapBtn').onclick=mapSheet;
 $('#bankBtn').onclick=bankSheet;
 $('#wkMini').onclick=()=>$('#wkBtn').onclick();
 $('#wkBtn').onclick=()=>{const w=weekIdx(today()),P=plan(S.baseline,S.target,S.rate),rate=(RATES.find(r=>r[0]===S.rate)||[0,''])[1];
-  sheet(`<h2>주별 목표</h2><p class="small">시작할 때 일주일에 ${S.baseline}잔에서 최종 목표 ${S.target}잔까지, 「${rate}」 속도로 주마다 목표가 정해져요.</p>
+  sheet(`<h2>주별 목표</h2><p class="small">시작할 때 일주일에 ${S.baseline}잔에서 최종 목표 ${S.target}잔까지, 「${rate}」 속도로 주마다 목표가 정해져요.</p>${flatMsg(S.baseline,S.target)?`<p><b>${flatMsg(S.baseline,S.target)}</b></p>`:''}
    <ul class="lvlist">${P.map((g,i)=>`<li class="${i===w?'on':i<w?'':'lock'}"><b>${i+1}</b><span>${i+1}주차${i===w?' · 이번 주':''}</span><span class="small" style="flex:none">${g}잔${i<w?` · 실제 ${weekTotal(i)}잔`:''}</span></li>`).join('')}<li class="${w>=P.length?'on':'lock'}"><b>…</b><span>그 뒤로 계속</span><span class="small" style="flex:none">${S.target}잔</span></li></ul>
    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="goSet">목표 바꾸기</button></div>`);
   $('#goSet').onclick=()=>{close();document.querySelector('.nav [data-t=set]').click();setTimeout(()=>$('#goalPanel').scrollIntoView({block:'start',behavior:'smooth'}),80)}};$('#cheerBtn').onclick=cheerSheet;
@@ -1625,7 +1628,8 @@ function renderSet(){if(TEL.url&&TEL.key){$('#telPanel').classList.remove('hide'
   $('#cfSex').innerHTML=[['m','남성'],['f','여성']].map(x=>`<button data-s="${x[0]}" class="${S.sex===x[0]?'on':''}">${x[1]}</button>`).join('');
   $('#cfUnit').innerHTML=[[14,'14g · 미국'],[10,'10g · 한국']].map(x=>`<button data-u="${x[0]}" class="${S.unit===x[0]?'on':''}">${x[1]}</button>`).join('');
   preview();$('#auditRes').textContent=S.audit?`${S.audit.score}점 (${S.audit.at}) — ${auditMsg(S.audit.score)}`:'아직 안 했어요.'}
-function preview(){$('#cfPreview').textContent='주별 목표: '+plan(cf.baseline,cf.target,cf.rate).join(' → ')+'잔'+(cf.rate==='instant'&&cf.baseline>=28?' · 평소 많이 마셨다면 갑자기 끊을 때 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')}
+const flatMsg=(b,t)=>t>=b?'지금 마시는 양과 최종 목표가 같아서 주마다 줄지 않아요. 최종 목표를 지금보다 낮게 정하면 고른 속도대로 주마다 조금씩 줄여 가요.':'';
+function preview(){$('#cfPreview').textContent='주별 목표: '+plan(cf.baseline,cf.target,cf.rate).join(' → ')+'잔'+(flatMsg(cf.baseline,cf.target)?' · '+flatMsg(cf.baseline,cf.target):'')+(cf.rate==='instant'&&cf.baseline>=28?' · 평소 많이 마셨다면 갑자기 끊을 때 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')}
 $('#cfNameSave').onclick=()=>{const v=cleanName($('#cfName').value);if(!v){toast('이름을 한 글자 이상 적어 주세요');return}if(v===NM())return;S.name=v;S.chat.push({r:'a',t:`새 이름 고마워요! 이제 저는 ${jo(v,'이에요','예요')}.`});saveState();toast(`이제 ${jo(v,'이라고','라고')} 불러요`);render()};
 $('#cfRate').onclick=e=>{const b=e.target.closest('[data-r]');if(b){cf.rate=b.dataset.r;renderSet()}};
 $('#cfBase').oninput=e=>{cf.baseline=Math.max(1,+e.target.value||1);preview()};
@@ -1663,7 +1667,7 @@ function obDraw(){const s=ob.step;sheetLock=!ob.only;
   const on=$('#oName');if(on)on.oninput=e=>{ob.name=e.target.value};
   pick('#oSex',v=>ob.sex=v);pick('#oUnit',v=>ob.unit=+v);pick('#oRate',v=>ob.rate=v);
   $('#sheet').querySelectorAll('[data-q]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+g.dataset.q;ob.a[i]=+b.dataset.v;g.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));const nx=$('#oNext');if(nx)nx.disabled=ob.a.includes(null);const nq=ob.a.findIndex((v,j)=>j>i&&v==null),to=nq>=0?$('#sheet').querySelector(`[data-q="${nq}"]`).closest('.q'):nx;if(to)setTimeout(()=>to.scrollIntoView({behavior:'smooth',block:nq>=0?'start':'center'}),120)});
-  if(s===3){const up=()=>{ob.baseline=Math.max(1,+$('#oBase').value||1);ob.target=Math.max(0,+$('#oTarget').value||0);$('#oPrev').textContent='주별 목표: '+plan(ob.baseline,ob.target,ob.rate).join(' → ')+'잔'+(ob.rate==='instant'&&ob.baseline>=28?' · 갑자기 끊으면 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')};$('#oBase').oninput=up;$('#oTarget').oninput=up;up()}
+  if(s===3){const up=()=>{ob.baseline=Math.max(1,+$('#oBase').value||1);ob.target=Math.max(0,+$('#oTarget').value||0);$('#oPrev').textContent='주별 목표: '+plan(ob.baseline,ob.target,ob.rate).join(' → ')+'잔'+(flatMsg(ob.baseline,ob.target)?' · '+flatMsg(ob.baseline,ob.target):'')+(ob.rate==='instant'&&ob.baseline>=28?' · 갑자기 끊으면 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')};$('#oBase').oninput=up;$('#oTarget').oninput=up;up()}
   $('#oNext').onclick=()=>{
     if(s===0){S.sex=ob.sex;S.unit=ob.unit;S.name=cleanName(ob.name)||'온이';ob.step=1;obDraw()}
     else if(s===1){if(!ob.a.includes(null)){ob.step=2;obDraw()}}
