@@ -441,8 +441,8 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
 
 <div class="cpop hide" id="cpop" role="status" aria-live="polite"></div>
 <style>
-.splash{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,light-dark(#fff8ef,#241b15),light-dark(#f3e2cc,#1c1511));opacity:0;transition:opacity .28s;cursor:pointer}
-.splash.on{opacity:1}
+.splash{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,light-dark(#fff8ef,#241b15),light-dark(#f3e2cc,#1c1511));opacity:0;cursor:pointer}
+.splash.on{opacity:1}.splash.out{transition:opacity .28s}
 .spin2{max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .spchef{width:120px;height:auto;filter:drop-shadow(0 8px 10px #0002)}
 .spcard{width:100%;background:var(--card);border-radius:20px;padding:18px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-shadow:0 8px 24px #0001}
@@ -452,7 +452,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
 .spgo{min-height:52px;width:100%;max-width:280px;margin-top:14px}
 .sphint{margin-top:-2px}
 </style>
-<div class="splash hide" id="splash" role="dialog" aria-label="오늘의 건강 상식과 명언"></div>
+<div class="splash on" id="splash" role="dialog" aria-label="오늘의 건강 상식과 명언"></div>
 <div class="ci hide" id="ci" role="dialog" aria-modal="true" aria-label="오늘 체크인"><div class="ciin" id="ciin"></div></div>
 <!-- ===== 코치 ===== -->
 <style>
@@ -975,10 +975,11 @@ const HELLO_TIPS=[{"k": "잠", "t": "술은 잠을 빨리 들게 해도, 새벽�
 const HELLO_Q=[{"t": "천 리 길도 한 걸음부터.", "by": "노자"}, {"t": "물방울이 바위를 뚫는 것은 힘이 아니라 꾸준함 덕분이다.", "by": "오비디우스"}, {"t": "모든 일의 시작은 작다.", "by": "키케로"}, {"t": "작은 구멍 하나가 큰 배를 가라앉힌다.", "by": "벤저민 프랭클린"}, {"t": "일찍 자고 일찍 일어나면 건강하고, 부유하고, 지혜로워진다.", "by": "벤저민 프랭클린"}, {"t": "우리를 괴롭히는 것은 일 자체가 아니라 그 일에 대한 생각이다.", "by": "에픽테토스"}, {"t": "가장 큰 재산은 건강이다.", "by": "베르길리우스"}, {"t": "인내는 쓰지만 그 열매는 달다.", "by": "장 자크 루소"}, {"t": "작은 일에 충실한 사람은 큰일에도 충실하다.", "by": "누가복음 16장 10절"}, {"t": "행복은 습관이다. 몸에 익혀라.", "by": "엘버트 허버드"}, {"t": "남을 이기는 사람은 힘이 세지만, 자신을 이기는 사람은 강하다.", "by": "노자, 『도덕경』"}, {"t": "천천히 가는 것을 두려워 말고, 멈추는 것을 두려워하라.", "by": "중국 속담"}, {"t": "시작이 반이다.", "by": "속담"}, {"t": "넘어지는 것은 부끄러운 일이 아니다. 다시 일어나지 않는 것이 부끄러운 일이다.", "by": "속담"}, {"t": "한 잔 덜 마신 저녁은 내일 아침이 먼저 알아줘요.", "by": "요리사의 한마디"}, {"t": "오늘 지킨 작은 약속 하나가 내일을 버티는 힘이 돼요.", "by": "요리사의 한마디"}, {"t": "완벽한 하루가 아니어도 괜찮아요. 어제보다 조금 나으면 돼요.", "by": "요리사의 한마디"}, {"t": "배가 든든하면 마음도 덜 흔들려요. 밥부터 먹어요.", "by": "요리사의 한마디"}, {"t": "오늘 마셨어도 기록했다면, 이미 잘하고 있는 거예요.", "by": "요리사의 한마디"}, {"t": "술 생각은 손님 같아요. 왔다가 반드시 돌아가요.", "by": "요리사의 한마디"}];
 document.addEventListener('click',e=>{const b=e.target.closest('#cfSplash [data-v]');if(!b)return;S.splash=b.dataset.v==='1';saveState();$('#cfSplash').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));toast(S.splash?'앱을 켤 때 건강 상식이나 명언을 보여 드려요':'이제 바로 시작해요')});
 function splashOn(){return S.onboarded&&S.splash!==false}
-function splashShow(){if(!splashOn()||$('#wst'))return;const i=S.spIdx||0;S.spIdx=i+1;saveState();const tip=i%2===0,T=tip?HELLO_TIPS[(i/2|0)%HELLO_TIPS.length]:HELLO_Q[((i-1)/2|0)%HELLO_Q.length],el=$('#splash');
+function splashShow(){if(!splashOn()||$('#wst')){splashHide();return}const i=S.spIdx||0;S.spIdx=i+1;saveState();const tip=i%2===0,T=tip?HELLO_TIPS[(i/2|0)%HELLO_TIPS.length]:HELLO_Q[((i-1)/2|0)%HELLO_Q.length],el=$('#splash');
   el.innerHTML=`<div class="spin2"><img src="assets/chef.webp" alt="" class="spchef"><div class="spcard"><p class="splb">${tip?'건강 상식 · '+esc(T.k):'오늘의 명언'}</p><p class="spt">${esc(T.t)}</p>${tip?'<p class="spby">미국 NIAAA·WHO 자료를 참고한 일반 정보예요. 몸이 걱정되면 의사와 상담해 주세요.</p>':`<p class="spby">— ${esc(T.by==='요리사의 한마디'?'요리사 '+NM():T.by)}</p>`}</div><button class="btn sea spgo" id="spGo">시작하기</button><p class="small sphint">아무 곳이나 누르면 닫혀요</p></div>`;
-  el.classList.remove('hide');requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(splashShow.t);splashShow.t=setTimeout(splashHide,12000);el.onclick=splashHide}
-function splashHide(){const el=$('#splash');if(el.classList.contains('hide'))return;clearTimeout(splashShow.t);el.classList.remove('on');setTimeout(()=>el.classList.add('hide'),280)}
+  el.classList.remove('hide','out');el.classList.add('on');clearTimeout(splashShow.t);splashShow.t=setTimeout(splashHide,12000);el.onclick=splashHide}
+function splashHide(){const el=$('#splash');if(el.classList.contains('hide'))return;clearTimeout(splashShow.t);el.classList.add('out');el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.classList.add('hide')},280)}
+setTimeout(()=>{const el=document.getElementById('splash');if(el&&!el.innerHTML)splashHide()},12000);
 let helloPending=false;
 function cheer(){if(!CQ.length&&helloPending&&S.onboarded&&!ob&&$('#veil').classList.contains('hide')&&$('#ci').classList.contains('hide')){helloPending=false;setTimeout(hello,500);return}
   if(!S.onboarded||ob||!CQ.length||!$('#veil').classList.contains('hide')||!$('#ci').classList.contains('hide')||$('#wst'))return;CQ.shift()()}
@@ -1061,7 +1062,7 @@ async function boot(){
     else if(!(st.metadata&&st.metadata.fromCache)&&ls){saveState();Object.keys(D).forEach(saveDay)}
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
-  {let c=0,t=0;$('#storeNote').onclick=()=>{const n=Date.now();c=n-t<900?c+1:1;t=n;if(c>=3){c=0;mvSheet()}}}booted=true;if(mvBoot())return;if(!S.onboarded){onboard();return}
+  {let c=0,t=0;$('#storeNote').onclick=()=>{const n=Date.now();c=n-t<900?c+1:1;t=n;if(c>=3){c=0;mvSheet()}}}booted=true;if(mvBoot()){splashHide();return}if(!S.onboarded){splashHide();onboard();return}
   const wb=backCheck();process();tel('open');telAsk();fbAsk();frBoot();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
@@ -1787,7 +1788,7 @@ function fallback(txt){const c=ctx(),left=r1(c.이번주목표-c.이번주마신
   const tr=trend();if(tr.흐름==='줄어드는 중')return '요즘 조금씩 덜 드시는 게 보여요. 꾸준히 와 줘서 고마워요. 오늘 하루는 어땠어요?';
   return '어서 와요. 오늘 하루는 어땠어요?'}
 
-render();boot();
+render();boot().catch(()=>splashHide());
 }
 </script>
 </body>
