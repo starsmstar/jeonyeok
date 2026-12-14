@@ -543,8 +543,9 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
   </div>
   <div class="panel" id="goalPanel"><h2>목표</h2>
     <div class="row"><span>시작 전 주간 음주량</span><span><input id="cfBase" type="number" inputmode="numeric" min="1" max="200"> 잔</span></div>
-    <div class="row"><span>최종 주간 목표</span><span><input id="cfTarget" type="number" inputmode="numeric" min="0" max="200"> 잔</span></div>
+    <div class="row"><span>최종 주간 목표</span><span><b id="cfTargetV"></b> 잔 <span class="small">(자동)</span></span></div>
     <div class="row"><span>줄이는 속도</span><div class="seg" id="cfRate"></div></div>
+    <p class="small">천천히는 한 주에 지금 양의 약 10%씩, 조금 빠르게는 20%씩, 빠르게는 30%씩 줄여요. 바로는 첫 주부터 최종 목표로 가요.</p>
     <p class="small" id="cfPreview"></p>
     <div class="row"><span class="small">꾹 누르고 있으면 저장돼요</span><button class="btn sea" id="cfSave">목표 저장</button></div>
   </div>
@@ -663,7 +664,9 @@ const PRESETS=[
 const TAGS=['혼자','친구','가족','회식','집','식당·술집','스트레스','축하','습관','잠 때문에','식사와 함께'];
 const ITEMS={sign:{name:'간판',x:15,y:60,w:21,desc:'골목 끝까지 불을 밝혀요'},stove:{name:'가마솥',x:85,y:61,w:24,desc:'따뜻한 국을 끓이는 곳'},shelf:{name:'나물 채반',x:15,y:84,w:24,desc:'나물과 곶감을 볕에 말려요'},table:{name:'평상',x:85,y:85,w:26,desc:'누구나 앉아 따뜻한 한 끼를 먹고 가요'}};
 const OLDK={hut:'stove',garden:'shelf',light:'sign',tea:'table',dock:'table'},OLDV={gull:'sparrow',crab:'cat',star:'squirrel',turtle:'rabbit',jelly:'hedgehog',hermit:'raccoon',dolphin:'dog',whale:'owl'};
-const RATES=[['steady','천천히',1],['steeper','조금 빠르게',2],['fastest','빠르게',3],['instant','바로']];
+const RATES=[['steady','천천히',.1],['steeper','조금 빠르게',.2],['fastest','빠르게',.3],['instant','바로']];
+/* 최종 목표는 앱이 정한다(12/14 본인): 건강 기준(남성 주 14잔·여성 주 7잔)과 지금 양의 절반 중 더 적은 쪽 */
+const autoTarget=(b,sx)=>Math.min(sx==='f'?7:14,Math.floor(b/2));
 const AUDIT=[['술을 얼마나 자주 마시나요?',['전혀 안 마심','월 1회 이하','월 2~4회','주 2~3회','주 4회 이상']],
  ['술을 마시는 날에는 보통 몇 잔 마시나요?',['1~2잔','3~4잔','5~6잔','7~9잔','10잔 이상'],'맥주 1캔, 소주 1잔, 와인 1잔이 다 1잔이에요.<br>소주 1병이면 7잔이에요.'],
  ['한 번에 소주 1병 또는 맥주 4병 이상 마시는 일은 얼마나 자주 있나요?',['전혀 없음','월 1회 미만','월 1회','주 1회','거의 매일']]];
@@ -1043,7 +1046,7 @@ let chain=Promise.resolve();
 const clone=o=>JSON.parse(JSON.stringify(o));
 function saveState(){LS.set('isle.state',S);if(db&&uid){const v=clone(S);chain=chain.then(()=>db.collection('data/users/'+uid).doc('state').set(v)).catch(()=>{})}}
 function saveDay(k){LS.set('isle.days',D);if(db&&uid){const ref=db.collection('data/users/'+uid+'/lists/days').doc(k),v=D[k]?clone(D[k]):null;chain=chain.then(()=>v?ref.set(v):ref.delete()).catch(()=>{})}}
-function migrate(){S.recipes=S.recipes||[];if(!S.cur){if(S.price>0)S.cur='$';else{S.cur='₩';S.price=2000}}for(const o in OLDK)if(S.items[o]){if(!S.items[OLDK[o]])S.items[OLDK[o]]=S.items[o];delete S.items[o]}if(S.visitors)for(const o in OLDV)if(S.visitors[o]){S.visitors[OLDV[o]]=S.visitors[o];delete S.visitors[o]}if(S.name==='해미')S.name='온이';for(const k in ITEMS)if(!S.items[k])S.items[k]={lv:1,dmg:false};S.urges=S.urges||{};S.fav=S.fav||{};if(S.price==null)S.price=0;if(!S.name)S.name='온이';S.visitors=S.visitors||{};S.qf=S.qf||{};
+function migrate(){if(S.v>=4&&!(S.v>=5)){S.target=autoTarget(S.baseline,S.sex);S.v=5}S.recipes=S.recipes||[];if(!S.cur){if(S.price>0)S.cur='$';else{S.cur='₩';S.price=2000}}for(const o in OLDK)if(S.items[o]){if(!S.items[OLDK[o]])S.items[OLDK[o]]=S.items[o];delete S.items[o]}if(S.visitors)for(const o in OLDV)if(S.visitors[o]){S.visitors[OLDV[o]]=S.visitors[o];delete S.visitors[o]}if(S.name==='해미')S.name='온이';for(const k in ITEMS)if(!S.items[k])S.items[k]={lv:1,dmg:false};S.urges=S.urges||{};S.fav=S.fav||{};if(S.price==null)S.price=0;if(!S.name)S.name='온이';S.visitors=S.visitors||{};S.qf=S.qf||{};
   if(!(S.v>=3)){S.earned=S.coins+Object.values(S.items).reduce((a,i)=>a+6*i.lv*(i.lv-1),0);S.lvSeen=lvl().n;S.v=3}
   if(!(S.v>=4)){S.decos=S.decos||{};const n=lvl().n;DECOS.forEach(d=>{if(n>=d.from&&!S.decos[d.id])S.decos[d.id]=today()});S.v=4}}
 
@@ -1075,7 +1078,7 @@ const dayTotal=k=>D[k]?listSd(D[k].drinks):0;
 const dayGram=k=>D[k]?D[k].drinks.reduce((a,x)=>a+gOf(x.ml,x.abv)*x.n,0):0;
 const weekIdx=k=>Math.floor(diff(S.start,k)/7);
 const weekStart=w=>addD(S.start,w*7);
-function goalFor(w,base,target,rate){if(rate==='instant')return target;const step=RATES.find(r=>r[0]===rate)[2];return Math.max(target,base-1-step*w)}
+function goalFor(w,base,target,rate){if(rate==='instant')return target;const step=Math.max(1,Math.round(base*(RATES.find(r=>r[0]===rate)||RATES[0])[2]));return Math.max(target,base-step*(w+1))}
 const goalOf=w=>goalFor(w,S.baseline,S.target,S.rate);
 function plan(base,target,rate){const a=[];for(let i=0;i<10;i++){a.push(goalFor(i,base,target,rate));if(a[i]===target)break}return a}
 const weekTotal=w=>r1(Array.from({length:7},(_,i)=>dayTotal(addD(weekStart(w),i))).reduce((a,b)=>a+b,0));
@@ -1623,7 +1626,7 @@ function auditMsg(s){const f=S.sex==='f';if(s>=(f?6:7))return '위험이 높은 
 let cf=null;
 function renderSet(){if(TEL.url&&TEL.key){$('#telPanel').classList.remove('hide');$('#cfTel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(S.tel===true)))}if(!cf)cf={baseline:S.baseline,target:S.target,rate:S.rate};$('#cfSplash').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(S.splash!==false)));
   $('#cfName').value=NM();$('#remT').value=S.remT||'21:00';
-  $('#cfBase').value=cf.baseline;$('#cfTarget').value=cf.target;$('#cfPrice').value=S.price||'';$('#cfPrice').step=S.cur==='$'?0.5:100;$('#cfCur').innerHTML=[['₩','원화 ₩'],['$','달러 $']].map(x=>`<button data-c="${x[0]}" class="${S.cur===x[0]?'on':''}">${x[1]}</button>`).join('');
+  $('#cfBase').value=cf.baseline;cf.target=autoTarget(cf.baseline,S.sex);$('#cfTargetV').textContent=cf.target;$('#cfPrice').value=S.price||'';$('#cfPrice').step=S.cur==='$'?0.5:100;$('#cfCur').innerHTML=[['₩','원화 ₩'],['$','달러 $']].map(x=>`<button data-c="${x[0]}" class="${S.cur===x[0]?'on':''}">${x[1]}</button>`).join('');
   $('#cfRate').innerHTML=RATES.map(r=>`<button data-r="${r[0]}" class="${cf.rate===r[0]?'on':''}">${r[1]}</button>`).join('');
   $('#cfSex').innerHTML=[['m','남성'],['f','여성']].map(x=>`<button data-s="${x[0]}" class="${S.sex===x[0]?'on':''}">${x[1]}</button>`).join('');
   $('#cfUnit').innerHTML=[[14,'14g · 미국'],[10,'10g · 한국']].map(x=>`<button data-u="${x[0]}" class="${S.unit===x[0]?'on':''}">${x[1]}</button>`).join('');
@@ -1632,12 +1635,11 @@ const flatMsg=(b,t)=>t>=b?'지금 마시는 양과 최종 목표가 같아서 �
 function preview(){$('#cfPreview').textContent='주별 목표: '+plan(cf.baseline,cf.target,cf.rate).join(' → ')+'잔'+(flatMsg(cf.baseline,cf.target)?' · '+flatMsg(cf.baseline,cf.target):'')+(cf.rate==='instant'&&cf.baseline>=28?' · 평소 많이 마셨다면 갑자기 끊을 때 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')}
 $('#cfNameSave').onclick=()=>{const v=cleanName($('#cfName').value);if(!v){toast('이름을 한 글자 이상 적어 주세요');return}if(v===NM())return;S.name=v;S.chat.push({r:'a',t:`새 이름 고마워요! 이제 저는 ${jo(v,'이에요','예요')}.`});saveState();toast(`이제 ${jo(v,'이라고','라고')} 불러요`);render()};
 $('#cfRate').onclick=e=>{const b=e.target.closest('[data-r]');if(b){cf.rate=b.dataset.r;renderSet()}};
-$('#cfBase').oninput=e=>{cf.baseline=Math.max(1,+e.target.value||1);preview()};
-$('#cfTarget').oninput=e=>{cf.target=Math.max(0,+e.target.value||0);preview()};
+$('#cfBase').oninput=e=>{cf.baseline=Math.max(1,+e.target.value||1);cf.target=autoTarget(cf.baseline,S.sex);$('#cfTargetV').textContent=cf.target;preview()};
 $('#cfPrice').onchange=e=>{S.price=Math.max(0,+e.target.value||0);saveState();render()};
 $('#cfCur').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===S.cur)return;S.cur=b.dataset.c;S.price=S.cur==='$'?3:2000;if(S.goal)S.goal.amt=S.cur==='$'?Math.round(S.goal.amt/1400):Math.round(S.goal.amt*1400/10000)*10000;saveState();toast('화폐를 바꿨어요. 한 잔 가격도 새 화폐 기준으로 바꿨어요');render()};
-holdify($('#cfSave'),()=>{if(cf.target>=cf.baseline){toast('최종 목표는 시작할 때보다 적게 정해 주세요');return}Object.assign(S,cf);saveState();toast('목표를 저장했어요');render()});
-$('#cfSex').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.sex=b.dataset.s;saveState();render()}};
+holdify($('#cfSave'),()=>{Object.assign(S,cf);saveState();toast('목표를 저장했어요');render()});
+$('#cfSex').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.sex=b.dataset.s;S.target=autoTarget(S.baseline,S.sex);if(cf)cf.target=S.target;saveState();render();renderSet()}};
 $('#cfUnit').onclick=e=>{const b=e.target.closest('[data-u]');if(b){S.unit=+b.dataset.u;saveState();render()}};
 $('#auditAgain').onclick=()=>{ob={step:1,a:[null,null,null],only:true,sex:S.sex};obDraw()};
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({state:S,days:D},null,1));toast('복사했어요')}catch(e){toast('이 화면에서는 복사가 막혀 있어요')}};
@@ -1660,14 +1662,14 @@ function obDraw(){const s=ob.step;sheetLock=!ob.only;
   if(s===2){const sc=ob.a.reduce((a,b)=>a+b,0);ob.score=sc;const sx=S.sex;S.sex=ob.sex;const msg=auditMsg(sc);S.sex=sx;
    sheet(`${ob.only?'':dots(2)}<h2>AUDIT-C ${sc}점</h2><p>${msg}</p>${sc>=8?'<div class="warn">매일 많이 마셔 왔다면 갑자기 끊을 때 손떨림, 식은땀, 경련 같은 금단 증상이 생길 수 있어요. 빠르게 줄이기 전에 의사와 상의하세요.</div>':''}<p class="small">AUDIT-C는 선별 검사이고 진단이 아니에요.</p><div class="btns"><button class="btn sea" id="oNext">${ob.only?'저장':'다음'}</button></div>`)}
   if(s===3)sheet(`${dots(3)}<h2>목표 정하기</h2><div class="q"><p>요즘 일주일에 몇 잔 마시나요?</p><input id="oBase" type="number" inputmode="numeric" min="1" max="200" value="${ob.baseline}"><p class="small" style="margin-top:6px">맥주 1캔, 소주 1잔, 와인 1잔을 모두 1잔으로 세요. 소주 1병은 7잔이에요.<br>예: 일주일에 맥주 3캔 + 와인 2잔이면 5잔</p></div>
-   <div class="q"><p>최종 목표: 일주일에 몇 잔까지?</p><input id="oTarget" type="number" inputmode="numeric" min="0" max="200" value="${ob.target}"><p class="small" style="margin-top:6px">건강 기준: ${ob.sex==='f'?'여성 주 7잔':'남성 주 14잔'} 이하 (맥주 1캔 · 와인 1잔 기준)</p></div>
-   <div class="q"><p>얼마나 빨리 줄일까요?</p><div class="seg" id="oRate">${RATES.map(r=>`<button data-v="${r[0]}" class="${ob.rate===r[0]?'on':''}">${r[1]}</button>`).join('')}</div><p class="small" id="oPrev" style="margin-top:8px"></p></div>
+   <div class="q"><p>최종 목표: 일주일에 <b id="oTgt">${ob.target}</b>잔</p><p class="small" style="margin-top:6px">건강 기준(${ob.sex==='f'?'여성 주 7잔':'남성 주 14잔'})과 지금 마시는 양의 절반 중<br>더 적은 쪽으로 정해 드려요.</p></div>
+   <div class="q"><p>얼마나 빨리 줄일까요?</p><div class="seg" id="oRate">${RATES.map(r=>`<button data-v="${r[0]}" class="${ob.rate===r[0]?'on':''}">${r[1]}</button>`).join('')}</div><p class="small" style="margin-top:8px">천천히는 한 주에 지금 양의 약 10%씩, 조금 빠르게는 20%씩, 빠르게는 30%씩 줄여요. 바로는 첫 주부터 최종 목표로 가요.</p><p class="small" id="oPrev" style="margin-top:4px"></p></div>
    <div class="btns"><button class="btn sea" id="oNext">가게 문 열기</button></div>`);
   const pick=(sel,f)=>{const el=$(sel);if(el)el.onclick=e=>{const b=e.target.closest('[data-v]');if(b){f(b.dataset.v);obDraw()}}};
   const on=$('#oName');if(on)on.oninput=e=>{ob.name=e.target.value};
   pick('#oSex',v=>ob.sex=v);pick('#oUnit',v=>ob.unit=+v);pick('#oRate',v=>ob.rate=v);
   $('#sheet').querySelectorAll('[data-q]').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+g.dataset.q;ob.a[i]=+b.dataset.v;g.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));const nx=$('#oNext');if(nx)nx.disabled=ob.a.includes(null);const nq=ob.a.findIndex((v,j)=>j>i&&v==null),to=nq>=0?$('#sheet').querySelector(`[data-q="${nq}"]`).closest('.q'):nx;if(to)setTimeout(()=>to.scrollIntoView({behavior:'smooth',block:nq>=0?'start':'center'}),120)});
-  if(s===3){const up=()=>{ob.baseline=Math.max(1,+$('#oBase').value||1);ob.target=Math.max(0,+$('#oTarget').value||0);$('#oPrev').textContent='주별 목표: '+plan(ob.baseline,ob.target,ob.rate).join(' → ')+'잔'+(flatMsg(ob.baseline,ob.target)?' · '+flatMsg(ob.baseline,ob.target):'')+(ob.rate==='instant'&&ob.baseline>=28?' · 갑자기 끊으면 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')};$('#oBase').oninput=up;$('#oTarget').oninput=up;up()}
+  if(s===3){const up=()=>{ob.baseline=Math.max(1,+$('#oBase').value||1);ob.target=autoTarget(ob.baseline,ob.sex);$('#oTgt').textContent=ob.target;$('#oPrev').textContent='주별 목표: '+plan(ob.baseline,ob.target,ob.rate).join(' → ')+'잔'+(flatMsg(ob.baseline,ob.target)?' · '+flatMsg(ob.baseline,ob.target):'')+(ob.rate==='instant'&&ob.baseline>=28?' · 갑자기 끊으면 금단 증상이 올 수 있어요. 의사와 먼저 상의하세요.':'')};$('#oBase').oninput=up;up()}
   $('#oNext').onclick=()=>{
     if(s===0){S.sex=ob.sex;S.unit=ob.unit;S.name=cleanName(ob.name)||'온이';ob.step=1;obDraw()}
     else if(s===1){if(!ob.a.includes(null)){ob.step=2;obDraw()}}
