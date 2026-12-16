@@ -252,6 +252,19 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 .hc.dry svg{width:26px;height:26px;background:var(--ok);color:#fff;border-radius:50%;padding:5px}
 .hd b{position:absolute;right:calc(50% - 22px);bottom:-3px;min-width:20px;height:20px;border-radius:99px;background:#fff;box-shadow:0 1px 4px #0003;font-size:12px;display:grid;place-items:center;color:#2b2320;padding:0 4px}
 .hd b.over{color:#c2462b}
+.pill.fire{padding:0 12px 0 8px;gap:4px}.pill.fire .fl{font-size:18px;line-height:1}
+.hbest{font-size:13.5px;color:#6b605a;padding:2px 4px 6px;text-align:center}.hbest b{color:#2b2320;font-weight:800}
+.hlg{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;margin:2px 0 6px;padding:6px 12px;border-radius:14px;background:linear-gradient(135deg,#efe6ff,#e2d6ff);color:#3d2a8c;font-size:14.5px;font-weight:700}
+.hlg span{display:flex;align-items:baseline;gap:5px}.hlg small{font-weight:600;opacity:.7}.hlg i{font-style:normal;font-size:18px}
+.lgcup{font-size:54px;text-align:center;line-height:1.1;margin:4px 0 6px}
+.lgsub{font:600 14px Pretendard,sans-serif;color:var(--mute);margin-left:6px}
+.lglist{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lglist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--sea2);font-size:15px}
+.lglist li b{text-align:center;font:400 17px Jua,sans-serif}.lglist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lglist li small{color:var(--mute);font-size:12px}.lglist li em{font-style:normal;font-weight:800;min-width:48px;text-align:right}
+.lglist li.up b{color:var(--sea)}.lglist li.me{background:#5B3FD0;color:#fff}.lglist li.me small{color:#e4dcff}.lglist li.me b{color:#fff}
+.lglist li.lgcut{display:block;background:none;padding:2px 0;text-align:center;font-size:12px;color:var(--sea);border-top:2px dashed var(--sea);border-radius:0;margin-top:4px}
+.lgrule{background:var(--sea2);border-radius:14px;padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.bestg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}.bestg>div{background:var(--sea2);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.bestg small{font-size:12px;color:var(--mute)}.bestg b{font:400 24px Jua,sans-serif}.bestg span{font-size:11.5px;color:var(--mute)}
 .hwl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;background:none;font-size:15px;color:#6b605a;padding:4px 2px;margin-top:6px}
 .hwl>span{display:flex;gap:14px}.hwl b{color:#2b2320;font-weight:800}.hwl b.over{color:#c2462b}
 .hwl i{font-style:normal;font-size:20px;line-height:1;transition:transform .2s}.hwk.open .hwl i{transform:rotate(180deg)}
@@ -327,12 +340,12 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
     <img class="bg" src="assets/bg.webp" alt="저녁 불빛이 켜진 골목 끝 작은 집밥 식당 마당">
   </div>
   <div class="hud">
-    <button class="pill" id="coinBtn" aria-label="코인 안내"><i></i><span id="coins">0</span></button>
+    <button class="pill" id="coinBtn" aria-label="코인 안내"><i></i><span id="coins">0</span></button><button class="pill fire" id="fireBtn" aria-label="연속 기록 보기"><span class="fl" aria-hidden="true">🔥</span><span id="fireN">0</span></button>
     <button class="lvl" id="lvlBtn" aria-label="가게 레벨 보기"><b id="lvN">1</b><span><em id="lvName">빈 골목</em><i class="xbar"><i id="lvBar" style="width:0"></i></i></span></button>
     <div class="wk" id="hudWk"></div>
     <button class="sos" id="sosBtn">술 생각 날 때</button>
   </div>
-  <div class="hwk" id="hwk"><div class="hrib" id="hrib"></div><button class="hwl" id="hwl" aria-expanded="false"><span id="hwlT"></span><i aria-hidden="true">⌄</i></button><button class="goodDay hide" id="goodDay" aria-label="어젯밤 잘 지킨 것 축하하기"></button><div class="hwx hide" id="hwx"></div></div>
+  <div class="hwk" id="hwk"><div class="hrib" id="hrib"></div><button class="hwl" id="hwl" aria-expanded="false"><span id="hwlT"></span><i aria-hidden="true">⌄</i></button><button class="goodDay hide" id="goodDay" aria-label="어젯밤 잘 지킨 것 축하하기"></button><div class="hbest hide" id="hbest"></div><button class="hlg" id="hlg" aria-label="이번 주 리그 순위 보기"></button><div class="hwx hide" id="hwx"></div></div>
   <button class="homeCi hide" id="homeCi"></button>
   <button class="homeGo" id="homeGo"></button>
   <button class="mapBtn hide" id="mapBtn" aria-label="동네 지도와 건물주 목표 보기"><img src="assets/bld-small.webp" alt=""><span><b id="bgT">건물주 되기</b><small id="bgS"></small></span><i class="dot hide" id="mapDot"></i></button>
@@ -1013,7 +1026,7 @@ function weekRecap(){const t=today(),w=weekIdx(t)-1;if(w<0)return;S.rcSeen=S.rcS
   if(!(t>=addD(weekStart(w+1),1)||logged===7))return;S.rcSeen[w]=1;saveState();if(!logged)return;
   const tot=weekTotal(w),g=goalOf(w),dry=ks.filter(k=>D[k]&&dayTotal(k)===0).length,base=S.saveBase??S.baseline,sv=Math.max(0,base/7*logged-tot)*(S.price||0),prev=w>0?weekTotal(w-1):S.baseline,ok=tot<=g,nx=goalOf(w+1);
   CQ.push(()=>weekStory({w,ks,logged,tot,g,dry,base,prev,ok,nx}))}
-function checkUnlocks(){if(!S.onboarded)return;weekRecap();evCheck();const L=lvl();
+function checkUnlocks(){if(!S.onboarded)return;weekRecap();lgCheck();evCheck();const L=lvl();
   if(L.n>(S.lvSeen||1)){const ns=stageOf(L.n),os=stageOf(S.lvSeen||1);S.lvSeen=L.n;saveState();if(ns!==os){CQ.push(()=>{sheet(`<img src="assets/${ns.bg}.webp" alt="" style="width:100%;border-radius:18px;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%"><h2 style="margin-top:12px">${ns.n}${ns.n==='꼬마빌딩'?'을 샀어요!':ns.n==='큰 빌딩'?'으로 옮겼어요!':ns.n==='아침 차밭 동네'?'에도 소문이 났어요!':' 문을 열었어요!'}</h2><p>가게 레벨 ${L.n}. 꾸준히 기록해 온 날들이 모여 가게가 한&nbsp;단계&nbsp;커졌어요. 이제 하루 손님이 ${guestsDay(L.n)}명 찾아와요${L.n>=10?'. 저녁엔 자리가 모자라 가게 앞에 줄까지 서요':''}.</p>${plotNote(L.n)}${[3,6,9].includes(L.n)?`<p style="margin-top:6px"><b>요리사 이야기가 하나 열렸어요.</b></p><button class="btn soft" style="width:100%;margin-top:6px" onclick="storySheet('chef${[3,6,9].indexOf(L.n)+1}')">지금 읽기</button>`:''}<div class="btns"><button class="btn sea" data-close>둘러보기</button></div>`);confetti();setTimeout(confetti,700)})}else CQ.push(()=>{const dz=DECOS.find(d=>d.from===L.n);sheet(`${dz?`<img class="hero" src="assets/deco-${dz.id}.webp" alt="">`:'<img class="hero" src="assets/chef-happy.webp" alt="">'}<h2>가게 레벨 ${L.n} · ${L.name}</h2>${dz?`<p><b>마당에 ${eul(dz.n)} 놓을 수 있어요.</b> ${dz.c}코인이에요. 마당의 + 표시를 눌러요.</p>`:''}<p>꾸준히 모은 코인 덕분에 가게가 한&nbsp;단계&nbsp;커졌어요. 이제 하루 손님이 ${guestsDay(L.n)}명 찾아와요${L.n>=10?'. 저녁엔 자리가 모자라 가게 앞에 줄까지 서요':''}${L.n===3?', 가게 불빛도 더 환해졌어요':L.n===5?', 골목 끝까지 불빛이 퍼져요':''}. 다음 레벨까지 ${L.left}코인 남았어요.</p>${plotNote(L.n)}${[3,6,9].includes(L.n)?`<p style="margin-top:6px"><b>요리사 이야기가 하나 열렸어요.</b></p><button class="btn soft" style="width:100%;margin-top:6px" onclick="storySheet('chef${[3,6,9].indexOf(L.n)+1}')">지금 읽기</button>`:''}<div class="btns">${PLOTS.some(p=>p.from===L.n)||L.n===M2_OPEN?'<button class="btn soft" id="luMap">지도 보기</button>':''}<button class="btn sea" data-close>좋아요</button></div>`);const m=$('#luMap');if(m)m.onclick=mapSheet;confetti()})}
   const nv=VIS.filter(v=>!S.visitors[v.id]&&v.ok());
   if(nv.length){nv.forEach(v=>{S.visitors[v.id]=today();markFresh('v:'+v.id)});saveState();
@@ -1138,7 +1151,7 @@ function drawHome(w,ws,g,done){const t=today(),left=g-done,gy=goodNight()?addD(t
     else{ic=`<span class="hc">${CUP(1)}</span>`;badge=v}
     const over=has&&v>0&&S.intent[k]!=null&&v>S.intent[k];
     h+=`<button class="hd${k===t?' now':''}${k===gy?' star':k<t&&dGood(k)?' good':''}" data-k="${k}" ${k>t?'disabled':''} aria-label="${md(k)} ${has?v+'잔':'기록 없음'}"><span>${WD[d.getDay()]}</span>${ic}${badge!==''?`<b class="${over?'over':''}">${badge}</b>`:''}</button>`}
-  $('#hrib').innerHTML=h;
+  $('#hrib').innerHTML=h;drawBest();
   $('#hwlT').innerHTML=`<span>목표 <b>${g}</b></span><span>마신 <b class="${done>g?'over':''}">${done}</b></span><span>남은 <b>${Math.max(0,left)}</b></span>`;
   if(!$('#hwx').classList.contains('hide'))drawHwx(w);
   const go=$('#homeGo'),it=S.intent[t],v=dayTotal(t);
@@ -1485,7 +1498,7 @@ $('#wkBtn').onclick=()=>{const w=weekIdx(today()),P=plan(S.baseline,S.target,S.r
   sheet(`<h2>주별 목표</h2><p class="small">시작할 때 일주일에 ${S.baseline}잔에서 최종 목표 ${S.target}잔까지, 「${rate}」 속도로 주마다 목표가 정해져요.</p>${flatMsg(S.baseline,S.target)?`<p><b>${flatMsg(S.baseline,S.target)}</b></p>`:''}
    <ul class="lvlist">${P.map((g,i)=>`<li class="${i===w?'on':i<w?'':'lock'}"><b>${i+1}</b><span>${i+1}주차${i===w?' · 이번 주':''}</span><span class="small" style="flex:none">${g}잔${i<w?` · 실제 ${weekTotal(i)}잔`:''}</span></li>`).join('')}<li class="${w>=P.length?'on':'lock'}"><b>…</b><span>그 뒤로 계속</span><span class="small" style="flex:none">${S.target}잔</span></li></ul>
    <div class="btns"><button class="btn soft" data-close>닫기</button><button class="btn sea" id="goSet">목표 바꾸기</button></div>`);
-  $('#goSet').onclick=()=>{close();document.querySelector('.nav [data-t=set]').click();setTimeout(()=>$('#goalPanel').scrollIntoView({block:'start',behavior:'smooth'}),80)}};$('#cheerBtn').onclick=cheerSheet;
+  $('#goSet').onclick=()=>{close();document.querySelector('.nav [data-t=set]').click();setTimeout(()=>$('#goalPanel').scrollIntoView({block:'start',behavior:'smooth'}),80)}};$('#cheerBtn').onclick=cheerSheet;$('#fireBtn').onclick=fireSheet;$('#hlg').onclick=lgSheet;
 $('#remG').onclick=remGoogle;$('#remI').onclick=remIcs;
 $('#qline').onclick=questSheet;
 function qClick(e){if(e.target.closest('#chestBtn')){openChest();return}if(e.target.closest('#nextV')){const v=VIS.filter(x=>!S.visitors[x.id]).map((x,i)=>{const[a,b]=vprog(x);return{x,r:a/b,i}}).sort((p,q)=>q.r-p.r||p.i-q.i)[0];if(v)visSheet(v.x.id);return}const b=e.target.closest('[data-q]');if(!b)return;const id=b.dataset.q,t=today();
@@ -1613,6 +1626,38 @@ function renderStats(){const t=today(),w=weekIdx(t),st=streaks(),g=weekGram(w);
   $('#log').onclick=e=>{const b=e.target.closest('[data-e]');if(b)openLog(b.dataset.e)}}
 $('#tab-stats').addEventListener('click',e=>{const q=e.target.closest('.qbtn[data-help]');if(!q)return;const h=$('#'+q.dataset.help),o=h.classList.toggle('hide');q.setAttribute('aria-expanded',String(!o))});
 /* 기록 탭의 모음: 한 줄씩, 눌러서 창으로 */
+/* 12/16 연습 리그(가상의 이웃 14명) · 연속 기록 불꽃 · 내 최고 기록. 점수는 노력만, 마신 양은 보이지 않음, 강등 없음 */
+const LG_TIERS=['새싹','골목','동네','장터','큰길','별빛'],LG_UP=5,LG_N=15;
+const LG_NAMES=['퇴근길 산책러','국밥 한 그릇','새벽 러너','물 한 잔','오늘도 맑음','따뜻한 보리차','주말 등산','책 읽는 밤','자전거 출근','콩나물국','차분한 하루','느린 거북이','밤 산책','현미밥','두부 한 모','저녁 일곱 시','동네 고양이','아침 요가'];
+function effDay(k){let p=0;if(D[k])p+=10;if(S.paid[k+'am'])p+=5;p+=5*Math.min(3,(S.urges||{})[k]||0);if(D[k]&&S.intent[k]!=null&&dayTotal(k)<=S.intent[k])p+=10;return p}
+function effWeek(w){const t=today();let s=0;for(let i=0;i<7;i++){const k=addD(weekStart(w),i);if(k<=t)s+=effDay(k)}return s}
+function lgRand(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function lgInit(){if(!S.lg){S.lg={tier:0,res:{},from:Math.max(0,weekIdx(today()))};saveState()}return S.lg}
+function lgMe(){return (S.fr&&S.fr.nick)||'나'}
+function lgTable(w,tier,final){const r=lgRand('lg'+w+'_'+tier+'_'+(S.start||'')),pool=LG_NAMES.slice(),ppl=[],t=today(),dn=final?7:Math.max(0,Math.min(7,diff(weekStart(w),t)+1)),frac=final?1:Math.min(1,(new Date().getHours()+1)/24);
+  for(let i=0;i<LG_N-1;i++){const nm=pool.splice(Math.floor(r()*pool.length),1)[0],dil=Math.min(.95,.35+r()*.5+tier*.04),lv=2+Math.floor(r()*(8+tier*4));let sc=0;
+    for(let d=0;d<7;d++){const a=r(),b=r(),c=r(),e=r();if(d>=dn)continue;let p=a<dil?10+(b<dil?5:0)+(c<dil*.6?10:0)+(e<.3?5:0):0;if(d===dn-1&&!final)p=Math.round(p*frac/5)*5;sc+=p}
+    ppl.push({nm,lv,sc})}
+  ppl.push({nm:lgMe(),lv:lvl().n,sc:effWeek(w),me:1});ppl.sort((a,b)=>b.sc-a.sc||(b.me?1:0)-(a.me?1:0));return ppl}
+function lgCheck(){if(!S.onboarded)return;const L=lgInit(),cw=weekIdx(today());for(let w=L.from;w<cw;w++){if(L.res[w])continue;const ot=L.tier,rk=lgTable(w,ot,true).findIndex(x=>x.me)+1,up=rk<=LG_UP&&ot<LG_TIERS.length-1;L.res[w]={rk,tier:ot,up};if(up)L.tier++;saveState();if(w===cw-1)CQ.push(()=>lgResult(rk,ot,up))}}
+function lgResult(rk,ot,up){sheet(`<div class="lgcup">🏆</div><h2 style="text-align:center">지난주 ${LG_TIERS[ot]}&nbsp;리그 ${rk}위</h2><p style="text-align:center">${up?`5위 안에 들었어요.<br>이번 주부터 <b>${LG_TIERS[ot+1]}&nbsp;리그</b>에서 겨뤄요.`:ot>=LG_TIERS.length-1?'가장 높은 리그를 지켰어요.<br>이번 주도 함께해요.':`리그는 내려가지 않아요.<br>이번 주도 ${LG_TIERS[ot]}&nbsp;리그에서 다시 해 봐요.`}</p><div class="btns"><button class="btn soft" id="lgSee">이번 주 순위</button><button class="btn sea" data-close>좋아요</button></div>`);$('#lgSee').onclick=lgSheet;if(up)confetti()}
+function lgSheet(){const L=lgInit(),w=weekIdx(today()),tb=lgTable(w,L.tier,false),me=tb.findIndex(x=>x.me)+1,end=addD(weekStart(w),6),dl=diff(today(),end);
+  sheet(`<h2>${LG_TIERS[L.tier]} 리그 <span class="lgsub">${w+1}주차</span></h2><p class="small">${dl>0?`${dl}일 뒤 마감 · `:'오늘 마감 · '}5위 안에 들면 ${L.tier<LG_TIERS.length-1?`<b>${LG_TIERS[L.tier+1]}&nbsp;리그</b>로 올라가요`:'이 리그를 지켜요'}. 내려가지는 않아요.</p>
+   <ol class="lglist">${tb.map((x,i)=>`${i===LG_UP?'<li class="lgcut"><span>여기까지 올라가요</span></li>':''}<li class="${x.me?'me':''}${i<LG_UP?' up':''}"><b>${i+1}</b><span>${esc(x.nm)}${x.me&&x.nm!=='나'?' (나)':''}</span><small>Lv.${x.lv}</small><em>${x.sc}점</em></li>`).join('')}</ol>
+   <div class="lgrule"><p><b>점수는 노력으로만 매겨요</b></p><p>기록한 날 10 · 아침 확인 5 · 술 생각 넘기기 5(하루 3번까지) · 계획 지키기 10</p><p>마신 양은 점수와 상관없고, 아무에게도 보이지 않아요.</p><p class="small">지금은 연습 리그라 함께 겨루는 이웃은 가상의 인물이에요.</p></div>
+   <div class="btns"><button class="btn sea" data-close>닫기</button></div>`);const m=document.querySelector('.lglist .me');if(m)m.scrollIntoView({block:'center'})}
+function bestRec(){const t=today(),ds=streaks(),ls=logStreak();let minW=null;for(let w=0;w<weekIdx(t);w++){const n=Array.from({length:7},(_,i)=>addD(weekStart(w),i)).filter(k=>D[k]).length;if(n>=5){const v=weekTotal(w);if(minW==null||v<minW)minW=v}}return{dc:ds.cur,dl:ds.long,lc:ls.cur,ll:ls.long,minW}}
+function drawBest(){const el=$('#hbest');if(!el)return;if(!S.onboarded||!S.start){el.classList.add('hide');$('#hlg').classList.add('hide');return}$('#hlg').classList.remove('hide');const B=bestRec();let h;
+  if(B.dc>0&&B.dc>=B.dl)h=`🚩 안 마신 날 <b>${B.dc}일</b>째, 내 최고 기록이에요!`;
+  else if(B.dc>0)h=`🚩 안 마신 날 <b>${B.dc}일</b>째 · 내 최고 ${B.dl}일까지 <b>${B.dl-B.dc}일</b>`;
+  else if(B.dl>0||B.minW!=null)h=`🚩 내 최고 기록 · 안 마신 날 연속 <b>${B.dl}일</b>${B.minW!=null?` · 가장 적게 마신 주 <b>${B.minW}잔</b>`:''}`;
+  else h='';el.innerHTML=h;el.classList.toggle('hide',!h);
+  const L=lgInit(),tb=lgTable(weekIdx(today()),L.tier,false),rk=tb.findIndex(x=>x.me)+1,me=tb[rk-1];
+  $('#hlg').innerHTML=`<span>🏆 ${LG_TIERS[L.tier]}&nbsp;리그 <b>${rk}위</b><small>/ ${LG_N}명</small></span><span>${me.sc}점 <i>›</i></span>`;
+  $('#fireN').textContent=B.lc}
+function fireSheet(){const B=bestRec();sheet(`<div class="lgcup">🔥</div><h2 style="text-align:center">기록 ${B.lc}일 연속</h2><p style="text-align:center">많이 마신 날도 적기만 하면 이어져요.<br>기록 지키기권이 있으면 하루 비워도 괜찮아요.</p>
+  <div class="bestg"><div><small>기록 연속</small><b>${B.lc}일</b><span>최고 ${B.ll}일</span></div><div><small>안 마신 날 연속</small><b>${B.dc}일</b><span>최고 ${B.dl}일</span></div><div><small>가장 적게 마신 주</small><b>${B.minW!=null?B.minW+'잔':'–'}</b><span>${B.minW!=null?'5일 넘게 기록한 주':'한 주를 마치면 보여요'}</span></div></div>
+  <div class="btns"><button class="btn sea" data-close>좋아요</button></div>`)}
 function drawColls(){const el=$('#colls');if(!el)return;const nv=VIS.filter(v=>S.visitors[v.id]).length,nr=(S.recipes||[]).length,ns=STORDER.filter(stOpen).length,nsNew=STORDER.some(id=>stOpen(id)&&!(S.stRead||{})[id]),ev=evOn()&&S.onboarded?evCount():null;
   const rows=[['dex','단골손님 도감',`${nv} / ${VIS.length}`,''],['rec','모은 레시피',`${nr} / ${RECIPES.length}`,''],['story','동네 이야기',`${ns} / ${STORDER.length}`,nsNew?'NEW':''],...(ev?[['ev',EV.n+' 도장판',`금도장 ${ev.gold} · 도장 ${ev.all}`,'']]:[])];
   el.innerHTML=rows.map(r=>`<button class="coll${r[0]==='ev'?' ev':''}" data-c="${r[0]}"><b>${r[1]}</b><span>${r[3]?`<em>${r[3]}</em>`:''}${r[2]}<i aria-hidden="true">›</i></span></button>`).join('');
