@@ -997,9 +997,9 @@ function splashShow(){if(!splashOn()||$('#wst')){splashHide();return}const i=S.s
   el.classList.remove('hide','out');el.classList.add('on');clearTimeout(splashShow.t);splashShow.t=setTimeout(splashHide,12000);el.onclick=splashHide}
 function splashHide(){const el=$('#splash');if(el.classList.contains('hide'))return;clearTimeout(splashShow.t);el.classList.add('out');el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.classList.add('hide')},280)}
 setTimeout(()=>{const el=document.getElementById('splash');if(el&&!el.innerHTML)splashHide()},12000);
-let helloPending=false;
+let helloPending=false,ciSoon=false; /* ciSoon: 곧 체크인이 열린다. 그 전에 다른 창을 밑에 깔지 않는다 */
 function cheer(){if(!CQ.length&&helloPending&&S.onboarded&&!ob&&$('#veil').classList.contains('hide')&&$('#ci').classList.contains('hide')){helloPending=false;setTimeout(hello,500);return}
-  if(!S.onboarded||ob||!CQ.length||!$('#veil').classList.contains('hide')||!$('#ci').classList.contains('hide')||$('#wst'))return;CQ.shift()()}
+  if(ciSoon||ciWait||!S.onboarded||ob||!CQ.length||!$('#veil').classList.contains('hide')||!$('#ci').classList.contains('hide')||$('#wst'))return;CQ.shift()()}
 /* 응원받기: 노력 신호만 글로 만들어 본인이 카톡 등으로 보낸다. 마신 양·잔 수는 절대 넣지 않는다 */
 function cheerLines(w){const t=today(),cur=w===weekIdx(t),ks=Array.from({length:7},(_,i)=>addD(weekStart(w),i)).filter(k=>k<=t&&k>=S.start),lb=cur?'이번 주':'지난주',L=[];
   const st=logStreak().cur;if(st>=2)L.push({id:'st',on:true,t:`${st}일째 하루도 안 빼고 술 기록을 남기고 있어.`});
@@ -1080,11 +1080,13 @@ async function boot(){
     mode='cloud'}catch(e){db=null;uid=null}}
   $('#storeNote').textContent=mode==='cloud'?'기록은 내 계정에만 보이게 저장돼요. 다른 기기에서 열어도 이어서 쓸 수 있어요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.';
   {let c=0,t=0;$('#storeNote').onclick=()=>{const n=Date.now();c=n-t<900?c+1:1;t=n;if(c>=3){c=0;mvSheet()}}}booted=true;if(mvBoot()){splashHide();return}if(!S.onboarded){splashHide();onboard();return}
-  const wb=backCheck();process();tel('open');telAsk();fbAsk();frBoot();if(wb)welcomeBack(wb);render();splashShow();if(ciDue()&&!S.ciSkip?.[today()])ciOpen();else{helloPending=true;setTimeout(cheer,900)}}
+  const wb=backCheck();process();tel('open');telAsk();fbAsk();frBoot();if(wb)welcomeBack(wb);ciSoon=!!(ciDue()&&!S.ciSkip?.[today()]);render();splashShow();if(ciSoon){ciSoon=false;ciOpen()}else{helloPending=true;setTimeout(cheer,900)}}
 /* 며칠 비우고 돌아온 사람: 꾸짖지 않고 반기며, 망가진 설비 하나를 고쳐 준다 */
 function backCheck(){const t=today(),ks=Object.keys(D).filter(k=>k<t).sort(),last=ks[ks.length-1];if(!last||S.wbSeen===t)return 0;const g=diff(last,t)-1;return g>=2?g:0}
 function welcomeBack(n){S.wbSeen=today();const dm=Object.keys(S.items).filter(k=>S.items[k].dmg),fixed=dm[0];if(fixed)S.items[fixed].dmg=false;saveState();
-  CQ.unshift(()=>{sheet(`<img class="hero" src="assets/chef-happy.webp" alt=""><h2 style="text-align:center">다시 와 줘서 반가워요</h2><p style="text-align:center">${n}일 동안 못 뵀네요. 비운 날은 기억나는 만큼만 채워도 되고, 그냥 오늘부터 다시 시작해도 괜찮아요.${fixed?` 돌아온 기념으로 ${eul(ITEMS[fixed].name)} 고쳐 뒀어요.`:''}</p><div class="btns"><button class="btn soft" id="wbLog">어제 기록하기</button><button class="btn sea" data-close>오늘부터 할게요</button></div>`);$('#wbLog').onclick=()=>openLog(addD(today(),-1))})}
+  /* 12/21 창이 뜨는 순간에 다시 본다: 체크인에서 어제를 이미 넣었으면 어제를 또 묻지 않고, 아직 빈 날만 권한다 */
+  CQ.unshift(()=>{const y=addD(today(),-1);let gap=null;for(let i=1;i<=6;i++){const k=addD(today(),-i);if(k>=S.start&&!D[k]){gap=k;break}}
+    sheet(`<img class="hero" src="assets/chef-happy.webp" alt=""><h2 style="text-align:center">다시 와 줘서 반가워요</h2><p style="text-align:center">${n}일 동안 못 뵀네요.<br>${gap?'비운 날은 기억나는 만큼만 채워도 되고,<br>그냥 오늘부터 다시 시작해도 괜찮아요.':'오늘부터 다시 천천히 가요.'}${fixed?`<br>돌아온 기념으로 ${eul(ITEMS[fixed].name)} 고쳐 뒀어요.`:''}</p><div class="btns">${gap?`<button class="btn soft" id="wbLog">${gap===y?'어제 기록하기':'비운 날 채우기'}</button>`:''}<button class="btn sea" data-close>오늘부터 할게요</button></div>`);if(gap)$('#wbLog').onclick=()=>openLog(gap)})}
 
 /* ---------- 계산 ---------- */
 const gOf=(ml,abv)=>ml*abv/100*0.789;
