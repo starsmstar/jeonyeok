@@ -1026,7 +1026,7 @@ function cheerSheet(w){if(w==null||typeof w==='object')w=weekIdx(today());const 
   draw()}
 
 /* 주간 정산: 새 주 둘째 날부터(또는 지난주 7일을 다 기록했으면 바로) 한 번 보여 준다 */
-function weekRecap(){const t=today(),w=weekIdx(t)-1;if(w<0)return;S.rcSeen=S.rcSeen||{};if(S.rcSeen[w])return;
+function weekRecap(){const t=today(),w=weekIdx(t)-1;if(w<0)return;S.rcSeen=S.rcSeen||{};/* 12/30 합계가 틀리게 나왔던 지난주 돌아보기를 한 번만 다시 */if(!S.rcFix1230&&t<='2027-01-06'){S.rcFix1230=1;delete S.rcSeen[w];saveState()}if(S.rcSeen[w])return;
   const ks=Array.from({length:7},(_,i)=>addD(weekStart(w),i)),logged=ks.filter(k=>D[k]).length;
   /* 12/22 새 주 첫날이라도 지난주 마지막 날(어제)만 적혀 있으면 바로 보여 준다. 「봤다」는 실제로 띄울 때 표시 */
   if(!(t>=addD(weekStart(w+1),1)||logged===7||D[ks[6]]))return;if(!logged){S.rcSeen[w]=1;saveState();return}if(weekRecap.q===w)return;weekRecap.q=w;
