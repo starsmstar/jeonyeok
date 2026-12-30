@@ -286,7 +286,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 #world .fresh::after{display:none}
 .cpop{bottom:calc(150px + env(safe-area-inset-bottom))}
 #news{display:none}
-.nav{grid-template-columns:repeat(4,minmax(0,1fr))}.nav .plus{display:none}
+.nav.nav{grid-template-columns:repeat(4,minmax(0,1fr))}.nav .plus{display:none}
 .tdveil{position:fixed;inset:0;background:#0007;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
 body.td .tdveil{opacity:1;pointer-events:auto}
 #todaySec{position:fixed;left:50%;bottom:0;top:auto;margin:0;width:min(100%,480px);transform:translate(-50%,110%);border-radius:24px 24px 0 0;z-index:11;max-height:86vh;overflow:auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transition:transform .25s ease;visibility:hidden}
@@ -365,7 +365,7 @@ body.td #todaySec{transform:translate(-50%,0);visibility:visible}
 .dd b.dry{background:var(--ok);color:#fff;box-shadow:inset 0 -3px 0 #0002,0 2px 6px #3a9a6a55}.dd b.ok{background:light-dark(#d3f0df,#1d4a33)}.dd b.over{background:light-dark(#ffd8cf,#5a2a22);color:light-dark(#b8452c,#ffb4a2)}
 .dd b.miss{background:none;border:2px dashed var(--line);color:var(--mute)}
 .dd b.fut{background:none;border:1px solid var(--line)}
-.wkline{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);gap:6px;flex-wrap:wrap;width:100%;text-align:left;padding:0;min-height:0;background:none}
+.wkline{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);gap:6px;flex-wrap:wrap;width:100%;text-align:left;padding:10px 0;margin:-10px 0;min-height:0;background:none}
 .wkedit{font-style:normal;font-size:12px;color:var(--sea);font-weight:700;margin-left:4px}
 .wkline b{color:var(--ink)}
 .meter{height:12px;background:var(--sea2);border-radius:9px;overflow:hidden;margin:6px 0 2px;box-shadow:inset 0 1px 2px #0000001a}
@@ -904,7 +904,7 @@ function tel(kind){if(!telOn())return;const t=today();let sent={};try{sent=JSON.
   fetch(TEL.url+'/rest/v1/jy_events',{method:'POST',headers:{apikey:TEL.key,Authorization:'Bearer '+TEL.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({uid:telId(),day:today(),kind,level:L.n,days_used:Object.keys(D).length}),keepalive:true}).catch(()=>{})}
 const FB_URL='https://docs.google.com/forms/d/e/1FAIpQLSdBZH27aQ-VJ3VnLoms7MgMPdNIbWNKQCOqex0kJNqqZrjwpA/viewform';
 /* 기록한 날이 3일 되면 한 번만 의견을 묻는다. 어느 버튼을 누르든 다시 묻지 않는다 */
-function fbAsk(){if(!FB_URL||S.fbAsked||Object.keys(D).length<3||CQ.some(f=>f.fb))return;const f=()=>{S.fbAsked=today();saveState();sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">써 보니 어땠어요?</h2><p style="text-align:center">벌써 사흘이나 기록해 주셨네요.<br>좋았던 점, 불편했던 점을 들려주시면<br>더 좋은 가게로 고쳐 갈게요.</p><p class="small" style="text-align:center">1분이면 끝나요. 이름이나 기록은 보내지 않아요.</p><div class="btns"><button class="btn soft" id="fbLater">다음에요</button><a class="btn sea" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">의견 보내기</a></div>`);$('#fbLater').onclick=()=>close();$('#fbGo').onclick=()=>setTimeout(close,150)};f.fb=1;CQ.push(f)}
+/* 12/30 한 번 열 때 부탁은 하나만: 「작은 부탁」을 아직 안 물었으면 의견은 다음에 */ function fbAsk(){if(!FB_URL||S.fbAsked||Object.keys(D).length<3||CQ.some(f=>f.fb)||(TEL.url&&TEL.key&&S.tel===undefined))return;const f=()=>{S.fbAsked=today();saveState();sheet(`<img class="hero" src="assets/chef.webp" alt=""><h2 style="text-align:center">써 보니 어땠어요?</h2><p style="text-align:center">벌써 사흘이나 기록해 주셨네요.<br>좋았던 점, 불편했던 점을 들려주시면<br>더 좋은 가게로 고쳐 갈게요.</p><p class="small" style="text-align:center">1분이면 끝나요. 이름이나 기록은 보내지 않아요.</p><div class="btns"><button class="btn soft" id="fbLater">다음에요</button><a class="btn sea" id="fbGo" href="${FB_URL}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">의견 보내기</a></div>`);$('#fbLater').onclick=()=>close();$('#fbGo').onclick=()=>setTimeout(close,150)};f.fb=1;CQ.push(f)}
 /* 친구 가게 (웹판만, 12/13): 친구에게는 별명·가게 레벨·오늘 기록했는지만 보인다. 몇 잔·마셨는지는 보내지 않는다 */
 const FRC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',FRRE=/^[A-HJ-NP-Z2-9]{6}$/;
 let FRL=null;
@@ -1665,7 +1665,7 @@ function lgSheet(){const L=lgInit(),w=weekIdx(today()),tb=lgTable(w,L.tier,false
 function bestRec(){const t=today(),ds=streaks(),ls=logStreak();let minW=null;for(let w=0;w<weekIdx(t);w++){const n=Array.from({length:7},(_,i)=>addD(weekStart(w),i)).filter(k=>D[k]).length;if(n>=5){const v=weekTotal(w);if(minW==null||v<minW)minW=v}}return{dc:ds.cur,dl:ds.long,lc:ls.cur,ll:ls.long,minW}}
 function drawBest(){const el=$('#hbest');if(!el)return;if(!S.onboarded||!S.start){el.classList.add('hide');$('#hlg').classList.add('hide');return}$('#hlg').classList.remove('hide');const B=bestRec();let h;
   if(B.dc>0&&B.dc>=B.dl)h=`🚩 안 마신 날 <b>${B.dc}일</b>째, 내 최고 기록이에요!`;
-  else if(B.dc>0)h=`🚩 안 마신 날 <b>${B.dc}일</b>째 · 내 최고 ${B.dl}일까지 <b>${B.dl-B.dc}일</b>`;
+  else if(B.dc>0)h=`🚩 안 마신 날 <b>${B.dc}일</b>째 · 최고 기록까지 <b>${B.dl-B.dc}일</b> 남았어요`;
   else if(B.dl>0||B.minW!=null)h=`🚩 내 최고 기록 · 안 마신 날 연속 <b>${B.dl}일</b>${B.minW!=null?` · 가장 적게 마신 주 <b>${B.minW}잔</b>`:''}`;
   else h='';el.innerHTML=h;el.classList.toggle('hide',!h);
   const L=lgInit(),tb=lgTable(weekIdx(today()),L.tier,false),rk=tb.findIndex(x=>x.me)+1,me=tb[rk-1];
